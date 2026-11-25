@@ -211,7 +211,9 @@ def _iter_json_strings(value: Any) -> Iterator[str]:
     if isinstance(value, str):
         yield value
     elif isinstance(value, Mapping):
-        for nested in value.values():
+        for key, nested in value.items():
+            if isinstance(key, str):
+                yield key
             yield from _iter_json_strings(nested)
     elif isinstance(value, (list, tuple)):
         for nested in value:

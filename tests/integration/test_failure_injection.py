@@ -225,16 +225,7 @@ def test_tombstoned_call_excluded_before_hash_and_guard_fails_closed(
     assert "call_sha256:" in str(raised.value)
 
 
-@pytest.mark.xfail(
-    reason=(
-        "Known P2-05/P1-09 integration defect recorded by docs/LEAD_BRIEFS.md: "
-        "_iter_json_strings screens mapping values only, so a consented card "
-        "number used as a slot key still reaches HF/SFT exports. Tracked as a "
-        "lead note; P2-13 does not patch another lane."
-    ),
-    strict=True,
-)
-def test_card_number_as_mapping_key_is_still_leaked(
+def test_card_number_as_mapping_key_is_screened(
     tmp_path: Path,
     fixture_rows: list[dict[str, Any]],
 ) -> None:
