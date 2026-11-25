@@ -146,6 +146,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--queue-size", type=int, default=default_settings.queue_size)
     parser.add_argument("--signal-weight", type=float, default=default_settings.signal_weight)
     parser.add_argument("--teacher-model-id", default=default_settings.teacher_model_id)
+    parser.add_argument(
+        "--operating-point",
+        type=int,
+        default=None,
+        help="Pre-declared operating point (>= 1); required to run the rehearsal",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -155,6 +161,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             queue_size=args.queue_size,
             signal_weight=args.signal_weight,
             teacher_model_id=args.teacher_model_id,
+            operating_point=args.operating_point,
         )
         artifact = run_teacher_rehearsal(settings)
     except (ConfigError, ValidationError, PydanticValidationError) as exc:

@@ -62,7 +62,7 @@ def test_rehearsal_accepts_all_injected_fakes() -> None:
         )
         for index in range(1, 5)
     )
-    config = TeacherSettings(queue_size=2, signal_weight=1.0)
+    config = TeacherSettings(queue_size=2, signal_weight=1.0, operating_point=2)
     baseline = InMemoryBaselineScorer({"ev-1": 0.4, "ev-2": 0.3, "ev-3": 0.9, "ev-4": 0.2})
     labels = InMemoryReviewedLabelSource(
         {
@@ -113,6 +113,8 @@ def test_cli_writes_artifact_and_labels_standin(
                 "5",
                 "--signal-weight",
                 "1.0",
+                "--operating-point",
+                "5",
             ]
         )
         == 0
@@ -120,6 +122,7 @@ def test_cli_writes_artifact_and_labels_standin(
     artifact = json.loads(output.read_text(encoding="utf-8"))
     assert artifact["artifact_type"] == "voiceloop.teacher.triage.report"
     assert artifact["batch"]["turns"] == 36
+    assert artifact["precision"]["operating_point"] == 5
     assert artifact["precision"]["reviewed_labels_synthetic"] is True
     printed = capsys.readouterr().out
     assert "SYNTHETIC/FIXTURE STAND-IN" in printed
@@ -139,3 +142,13 @@ def test_cli_returns_structured_config_error(
     error = json.loads(capsys.readouterr().err)
     assert error["code"] == "config_error"
     assert "queue_size" in error["message"]
+
+
+def test_cli_returns_structured_error_for_operating_point_below_one(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """An operating point below 1 fails closed with exit 2 and a JSON error."""
+    assert main(["--operating-point", "0"]) == 2
+    error = json.loads(capsys.readouterr().err)
+    assert error["code"] == "config_error"
+    assert "operating_point" in error["message"]

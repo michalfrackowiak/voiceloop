@@ -18,7 +18,7 @@ From the repository root (using the existing virtualenv):
 .\.venv\Scripts\python.exe -m services.triage.teacher.cli --output reports/triage/teacher/report.json
 ```
 
-Useful flags: `--fixtures`, `--queue-size`, `--signal-weight`, `--teacher-model-id`. On success it writes one internal JSON artifact and prints turns/calls/counts, both synthetic ratios, an `EXPLORATORY ONLY` warning and the `P4-04 is NOT DONE` stand-in warning. It never prints an improvement claim. Known config/validation failures exit 2 with a structured JSON error on stderr.
+Useful flags: `--fixtures`, `--queue-size`, `--signal-weight`, `--teacher-model-id`, `--operating-point`. On success it writes one internal JSON artifact and prints turns/calls/counts, both synthetic ratios, an `EXPLORATORY ONLY` warning and the `P4-04 is NOT DONE` stand-in warning. It never prints an improvement claim. The operating point is **pre-declared** and is validated (`1 <= operating_point <= queue_size`); runs without it fail closed. Known config/validation failures exit 2 with a structured JSON error on stderr.
 
 Scoped checks:
 
@@ -85,7 +85,7 @@ This package is a **harness-only synthetic rehearsal**. P4-04 is **NOT COMPLETE*
 and no production readiness or promotion claim is made. Completion requires all
 of the following, none of which exists here:
 
-1. A **pre-declared operating point** (queue cap and selector) fixed before labels are consulted, matching the real review-queue capacity rather than an exploratory fixture cap.
+1. A **pre-declared operating point** (queue cap and selector) fixed before labels are consulted, matching the real review-queue capacity rather than an exploratory fixture cap. This is now enforced: `TeacherSettings.operating_point` must be set, `evaluate_precision` fails closed without it, the artifact carries `precision.operating_point`, and `validate_report` requires `1 <= operating_point <= queue_size`. The pre-declared point is an operating point, **not a precision claim** — it remains NOT DONE until the remaining requirements exist.
 2. An **adequately sized human-reviewed label set** injected through `ReviewedLabelSource`; someone must actually listen to the audio (context.md §2 invariant 2). Fixture `failure_type` values are invented annotations, not reviewed labels.
 3. A **real offline teacher model** injected through `TeacherTranscriber`, resolving `audio.uri` at native sample rate (including 8 kHz) with exact deployed decoding settings. The default teacher is a metadata rule.
 

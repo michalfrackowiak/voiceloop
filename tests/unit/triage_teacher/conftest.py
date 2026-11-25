@@ -22,4 +22,5 @@ def settings(tmp_path: Path) -> TeacherSettings:
         fixtures_path="tests/fixtures/turns.jsonl",
         output_path=str(tmp_path / "teacher_report.json"),
         queue_size=10,
+        operating_point=10,
     )

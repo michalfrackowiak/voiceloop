@@ -129,11 +129,12 @@ def test_precision_comparison_counts_and_honest_delta(
 ) -> None:
     """Both selectors see identical synthetic labels; counts and deltas are exact."""
     turns, candidates, labels = fake_precision_inputs
-    config = TeacherSettings(queue_size=2)
+    config = TeacherSettings(queue_size=2, operating_point=2)
     comparison = evaluate_precision(
         candidates, turns, labels, BaselineQueueSelector(), TeacherQueueSelector(), config
     )
     assert (comparison.turns, comparison.calls, comparison.queue_size) == (4, 4, 2)
+    assert comparison.operating_point == 2
     assert comparison.baseline.selected == ("ev-3", "ev-1")
     assert comparison.enhanced.selected == ("ev-1", "ev-4")
     assert comparison.baseline.precision_overall == 0.5
@@ -155,7 +156,7 @@ def test_depth_curve_is_exploratory_with_counts_and_ci(
 ) -> None:
     """The full curve is disclosed with counts/CIs and no improvement claim."""
     turns, candidates, labels = fake_precision_inputs
-    config = TeacherSettings(queue_size=4)
+    config = TeacherSettings(queue_size=4, operating_point=4)
     comparison = evaluate_precision(
         candidates, turns, labels, BaselineQueueSelector(), TeacherQueueSelector(), config
     )
@@ -316,6 +317,164 @@ def test_report_validation_rejects_false_claims(
         candidates, turns, labels, BaselineQueueSelector(), TeacherQueueSelector(), settings
     )
     artifact = build_report(settings, batch, candidates, comparison, provenance)
+    mutate(artifact)
+    with pytest.raises(ValidationError, match=message):
+        validate_report(artifact)
+
+
+def _valid_artifact(
+    settings: TeacherSettings,
+    fake_precision_inputs: tuple[
+        tuple[TurnRecord, ...], tuple[QueueCandidate, ...], InMemoryReviewedLabelSource
+    ],
+) -> dict[str, Any]:
+    """Build and validate a well-formed internal artifact for rejection tests."""
+    turns, candidates, labels = fake_precision_inputs
+    provenance = verify_read_only_inputs(settings)
+    batch = _fake_batch(provenance["fixtures_sha256"])
+    comparison = evaluate_precision(
+        candidates, turns, labels, BaselineQueueSelector(), TeacherQueueSelector(), settings
+    )
+    artifact = build_report(settings, batch, candidates, comparison, provenance)
+    validate_report(artifact)
+    return artifact
+
+
+def test_evaluate_precision_requires_operating_point(
+    fake_precision_inputs: tuple[
+        tuple[TurnRecord, ...], tuple[QueueCandidate, ...], InMemoryReviewedLabelSource
+    ],
+) -> None:
+    """Evaluation fails closed when no operating point was pre-declared."""
+    turns, candidates, labels = fake_precision_inputs
+    with pytest.raises(ValidationError, match="operating_point"):
+        evaluate_precision(
+            candidates,
+            turns,
+            labels,
+            BaselineQueueSelector(),
+            TeacherQueueSelector(),
+            TeacherSettings(queue_size=4),
+        )
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (
+            lambda artifact: artifact["precision"]["baseline"].update(precision_overall=1.5),
+            "precision_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["baseline"].update(precision_overall=-0.1),
+            "precision_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["baseline"].update(precision_overall=2),
+            "precision_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["teacher_enhanced"].update(
+                precision_transcription="high"
+            ),
+            "precision_transcription",
+        ),
+        (
+            lambda artifact: artifact["precision"]["baseline"].update(recall_overall=1),
+            "recall_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"].update(delta_overall=2.5),
+            "delta_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"].update(delta_transcription=-1.5),
+            "delta_transcription",
+        ),
+        (
+            lambda artifact: artifact["precision"]["baseline"].update(tp_overall=-1),
+            "tp_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["teacher_enhanced"].update(
+                tp_transcription=True
+            ),
+            "tp_transcription",
+        ),
+        (
+            lambda artifact: artifact["precision"]["teacher_enhanced"].update(denominator=-2),
+            "denominator",
+        ),
+        (lambda artifact: artifact["precision"].update(queue_size=0), "queue_size"),
+        (lambda artifact: artifact["precision"].update(queue_size=1.0), "queue_size"),
+        (lambda artifact: artifact["precision"].update(operating_point=0), "operating_point"),
+        (
+            lambda artifact: artifact["precision"].update(operating_point=11),
+            "operating_point",
+        ),
+        (
+            lambda artifact: artifact["precision"].pop("operating_point"),
+            "operating_point",
+        ),
+        (
+            lambda artifact: artifact["precision"]["depth_curve"][0].update(baseline_tp_overall=-1),
+            "baseline_tp_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["depth_curve"][0].update(
+                enhanced_tp_overall=True
+            ),
+            "enhanced_tp_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["depth_curve"][0].update(
+                baseline_tp_transcription=1.5
+            ),
+            "baseline_tp_transcription",
+        ),
+        (
+            lambda artifact: artifact["precision"]["depth_curve"][0].update(
+                baseline_precision_overall=1.5
+            ),
+            "baseline_precision_overall",
+        ),
+        (
+            lambda artifact: artifact["precision"]["depth_curve"][0].update(
+                enhanced_precision_transcription=-0.1
+            ),
+            "enhanced_precision_transcription",
+        ),
+        (
+            lambda artifact: artifact["precision"]["depth_curve"][0].update(delta_overall=1.5),
+            "delta_overall",
+        ),
+        (lambda artifact: artifact["precision"]["depth_curve"].reverse(), "ordered by queue_size"),
+        (lambda artifact: artifact["precision"]["depth_curve"].pop(1), "ordered by queue_size"),
+        (lambda artifact: artifact["provenance"].pop("golden_seal_ok"), "golden_seal_ok"),
+        (
+            lambda artifact: artifact["provenance"].update(golden_seal_ok=False),
+            "golden_seal_ok",
+        ),
+        (
+            lambda artifact: artifact["provenance"].pop("synthetic_standin"),
+            "synthetic_standin",
+        ),
+        (
+            lambda artifact: artifact["provenance"].update(synthetic_standin=False),
+            "synthetic_standin",
+        ),
+    ],
+)
+def test_report_validation_rejects_malformed_artifacts(
+    settings: TeacherSettings,
+    fake_precision_inputs: tuple[
+        tuple[TurnRecord, ...], tuple[QueueCandidate, ...], InMemoryReviewedLabelSource
+    ],
+    mutate: Any,
+    message: str,
+) -> None:
+    """Deepened artifact checks reject out-of-range and malformed values."""
+    artifact = _valid_artifact(settings, fake_precision_inputs)
     mutate(artifact)
     with pytest.raises(ValidationError, match=message):
         validate_report(artifact)

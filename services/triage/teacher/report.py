@@ -17,7 +17,7 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol, cast, runtime_checkable
+from typing import Any, Protocol, TypeGuard, cast, runtime_checkable
 
 from services.datasets.golden.seal import verify_seal
 from voiceloop_common import ValidationError
@@ -253,9 +253,9 @@ class DepthComparison:
 class PrecisionComparison:
     """Exploratory synthetic arithmetic over identical synthetic labels.
 
-    This is deliberately not a precision claim: no operating point was
-    pre-declared, labels are synthetic annotations, and every delta is computed
-    after seeing those labels.
+    ``operating_point`` is a queue operating point fixed before labels are
+    consulted. This is still not a precision claim: labels are synthetic
+    annotations, and P4-04 is NOT DONE.
     """
 
     queue_size: int
@@ -267,6 +267,7 @@ class PrecisionComparison:
     delta_transcription: float
     depth_curve: tuple[DepthComparison, ...]
     claim: str
+    operating_point: int
 
     def to_dict(self) -> dict[str, Any]:
         """Return the JSON-serialisable exploratory comparison view."""
@@ -274,6 +275,7 @@ class PrecisionComparison:
             "queue_size": self.queue_size,
             "turns": self.turns,
             "calls": self.calls,
+            "operating_point": self.operating_point,
             "reviewed_labels_synthetic": True,
             "baseline": self.baseline.to_dict(),
             "teacher_enhanced": self.enhanced.to_dict(),
@@ -385,8 +387,9 @@ def evaluate_precision(
 ) -> PrecisionComparison:
     """Compute exploratory synthetic queue arithmetic against synthetic labels.
 
-    No depth is pre-declared as an operating point and no improvement is
-    claimed. The full curve is disclosed so post-hoc selection is visible.
+    An operating point must already be pre-declared on the settings; no
+    improvement is claimed while P4-04 is NOT DONE. The full curve is
+    disclosed so post-hoc selection stays visible.
 
     Args:
         candidates: Queue candidates produced without label access.
@@ -405,6 +408,8 @@ def evaluate_precision(
 
     """
     config = settings or TeacherSettings()
+    if config.operating_point is None:
+        raise ValidationError("operating_point must be pre-declared before evaluating precision")
     if len(candidates) != len(turns):
         raise ValidationError("candidates and turns must be 1:1")
     by_id: dict[str, ReviewedLabel] = {}
@@ -453,6 +458,7 @@ def evaluate_precision(
             enhanced.precision_transcription - baseline.precision_transcription, 6
         ),
         depth_curve=tuple(curve),
+        operating_point=config.operating_point,
         claim=(
             "SYNTHETIC/FIXTURE STAND-IN: EXPLORATORY arithmetic against "
             "simulated fixture annotations only, not human-reviewed labels. "
@@ -638,11 +644,37 @@ def build_report(
     return artifact
 
 
+def _is_int(value: Any) -> TypeGuard[int]:
+    """Return whether ``value`` is an int and not a bool."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_non_negative_int(value: Any) -> TypeGuard[int]:
+    """Return whether ``value`` is an int >= 0 (never a bool)."""
+    return _is_int(value) and value >= 0
+
+
+def _is_positive_int(value: Any) -> TypeGuard[int]:
+    """Return whether ``value`` is an int >= 1 (never a bool)."""
+    return _is_int(value) and value >= 1
+
+
+def _is_fraction(value: Any) -> bool:
+    """Return whether ``value`` is a float in [0, 1] (never a bool)."""
+    return isinstance(value, float) and not isinstance(value, bool) and 0.0 <= value <= 1.0
+
+
+def _is_delta(value: Any) -> bool:
+    """Return whether ``value`` is a float in [-1, 1] (never a bool)."""
+    return isinstance(value, float) and not isinstance(value, bool) and -1.0 <= value <= 1.0
+
+
 def validate_report(artifact: Mapping[str, Any]) -> None:
     """Validate the internal artifact shape and review-safety flags.
 
     Raises:
-        ValidationError: If the artifact is missing fields or claims production use.
+        ValidationError: If the artifact is missing fields, fails type or
+            range checks, or claims production use.
 
     """
     missing = [key for key in _REQUIRED_REPORT_KEYS if key not in artifact]
@@ -661,6 +693,10 @@ def validate_report(artifact: Mapping[str, Any]) -> None:
         raise ValidationError("real teacher model flag must be false")
     if provenance.get("audio_bytes_in_artifact") is not False:
         raise ValidationError("report must not contain audio bytes")
+    if provenance.get("golden_seal_ok") is not True:
+        raise ValidationError("provenance golden_seal_ok must be true")
+    if provenance.get("synthetic_standin") is not True:
+        raise ValidationError("provenance synthetic_standin must be true")
     if provenance.get("fixtures_sha256") != artifact["batch"].get("fixtures_sha256"):
         raise ValidationError("fixture digest in provenance and batch disagrees")
     signals = artifact["signals"]
@@ -685,15 +721,69 @@ def validate_report(artifact: Mapping[str, Any]) -> None:
     ):
         if banned in precision:
             raise ValidationError(f"precision claim key not allowed: {banned}")
+    queue_size = precision.get("queue_size")
+    if not _is_positive_int(queue_size):
+        raise ValidationError("precision queue_size must be a positive int")
+    operating_point = precision.get("operating_point")
+    if not _is_positive_int(operating_point) or operating_point > queue_size:
+        raise ValidationError("precision operating_point must be an int in [1, queue_size]")
+    for selector_key in ("baseline", "teacher_enhanced"):
+        selector = precision.get(selector_key)
+        if not isinstance(selector, Mapping):
+            raise ValidationError(f"precision {selector_key} must be an object")
+        for key in (
+            "tp_overall",
+            "tp_transcription",
+            "positives_overall",
+            "positives_transcription",
+            "denominator",
+        ):
+            if not _is_non_negative_int(selector.get(key)):
+                raise ValidationError(f"precision {selector_key} {key} must be a non-negative int")
+        for key in (
+            "precision_overall",
+            "precision_transcription",
+            "recall_overall",
+            "recall_transcription",
+        ):
+            if not _is_fraction(selector.get(key)):
+                raise ValidationError(f"precision {selector_key}.{key} must be a float in [0, 1]")
+    for key in ("delta_overall", "delta_transcription"):
+        if not _is_delta(precision.get(key)):
+            raise ValidationError(f"precision {key} must be a float in [-1, 1]")
     curve = precision.get("depth_curve")
     if not isinstance(curve, list):
         raise ValidationError("exploratory depth_curve must be an array")
+    queue_sizes: list[int] = []
     for point in curve:
-        if (
-            not isinstance(point, Mapping)
-            or point.get("n") != point.get("queue_size")
-            or not isinstance(point.get("confidence_note"), str)
-            or not isinstance(point.get("baseline_tp_transcription"), int)
-            or not isinstance(point.get("enhanced_tp_transcription"), int)
-        ):
+        if not isinstance(point, Mapping):
+            raise ValidationError("exploratory depth_curve must contain objects")
+        n = point.get("n")
+        if not _is_positive_int(n) or n != point.get("queue_size"):
             raise ValidationError("exploratory depth_curve must expose n, counts and notes")
+        if not isinstance(point.get("confidence_note"), str):
+            raise ValidationError("exploratory depth_curve must expose n, counts and notes")
+        for key in (
+            "baseline_tp_overall",
+            "enhanced_tp_overall",
+            "baseline_tp_transcription",
+            "enhanced_tp_transcription",
+        ):
+            if not _is_non_negative_int(point.get(key)):
+                raise ValidationError(f"exploratory depth_curve point has invalid {key}")
+        for key in (
+            "baseline_precision_overall",
+            "baseline_precision_transcription",
+            "enhanced_precision_overall",
+            "enhanced_precision_transcription",
+        ):
+            if not _is_fraction(point.get(key)):
+                raise ValidationError(f"exploratory depth_curve point has invalid {key}")
+        for key in ("delta_overall", "delta_transcription"):
+            if not _is_delta(point.get(key)):
+                raise ValidationError(f"exploratory depth_curve point has invalid {key}")
+        queue_sizes.append(n)
+    if queue_sizes != list(range(1, len(queue_sizes) + 1)):
+        raise ValidationError(
+            "exploratory depth_curve must be ordered by queue_size starting at 1 without gaps"
+        )

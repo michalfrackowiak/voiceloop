@@ -30,6 +30,37 @@ def test_settings_validate_bounds(monkeypatch: pytest.MonkeyPatch) -> None:
         TeacherSettings()
 
 
+def test_settings_require_non_blank_teacher_model_id() -> None:
+    """Blank or whitespace-only model IDs and paths are rejected."""
+    for bad in ("", "   ", "a b", "model\nname"):
+        with pytest.raises(ValidationError):
+            TeacherSettings(teacher_model_id=bad)
+    config = TeacherSettings(teacher_model_id="fake-teacher_1/v2")
+    assert config.teacher_model_id == "fake-teacher_1/v2"
+
+
+def test_settings_require_non_blank_paths() -> None:
+    """Blank fixtures/output paths are rejected; non-blank ones pass."""
+    for bad in ("", "   ", "\t"):
+        with pytest.raises(ValidationError):
+            TeacherSettings(fixtures_path=bad)
+        with pytest.raises(ValidationError):
+            TeacherSettings(output_path=bad)
+    config = TeacherSettings(fixtures_path="a/b/c.jsonl", output_path="d/e/report.json")
+    assert config.fixtures_path == "a/b/c.jsonl"
+    assert config.output_path == "d/e/report.json"
+
+
+def test_settings_operating_point_bounds() -> None:
+    """Operating points are positive ints and default to None."""
+    assert TeacherSettings().operating_point is None
+    with pytest.raises(ValidationError):
+        TeacherSettings(operating_point=0)
+    with pytest.raises(ValidationError):
+        TeacherSettings(operating_point=-1)
+    assert TeacherSettings(operating_point=7).operating_point == 7
+
+
 def test_constants_are_explicit_standin_markers() -> None:
     """Constants make the fake-only nature and sealed hash auditable."""
     assert SIGNAL_NAME == "teacher_transcript_disagreement"
