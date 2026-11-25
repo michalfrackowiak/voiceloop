@@ -18,6 +18,8 @@ slices on the exact converted artifact (P3-04) before any promotion claim.
 
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -32,6 +34,8 @@ from .dataset import (
     canonical_json,
     sha256_text,
 )
+
+_DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
 
 DEFAULT_LORA_R = 8
 DEFAULT_LORA_ALPHA = 1.0
@@ -59,10 +63,14 @@ class LoraConfig:
             raise ValidationError("LoRA rank must be a positive integer")
         if isinstance(self.alpha, bool) or not isinstance(self.alpha, (int, float)):
             raise ValidationError("LoRA alpha must be numeric")
+        if not math.isfinite(self.alpha):
+            raise ValidationError("LoRA alpha must be finite")
         if self.alpha <= 0:
             raise ValidationError("LoRA alpha must be positive")
         if isinstance(self.max_scaling, bool) or not isinstance(self.max_scaling, (int, float)):
             raise ValidationError("LoRA max_scaling must be numeric")
+        if not math.isfinite(self.max_scaling):
+            raise ValidationError("LoRA max_scaling must be finite")
         if self.max_scaling <= 0 or self.max_scaling > MAX_LORA_SCALING:
             raise ValidationError("LoRA max_scaling must be positive and at most 2.0")
         if self.scaling > self.max_scaling:
@@ -130,9 +138,8 @@ class LoraDelta:
             raise ValidationError("LoRA delta has unexpected fields")
         if not isinstance(raw["example_id"], str) or not raw["example_id"]:
             raise ValidationError("LoRA delta example_id must be a non-empty string")
-        if (
-            not isinstance(raw["target_text_sha256"], str)
-            or len(raw["target_text_sha256"]) != _DIGEST_LENGTH
+        if not isinstance(raw["target_text_sha256"], str) or not _DIGEST_RE.fullmatch(
+            raw["target_text_sha256"]
         ):
             raise ValidationError("LoRA delta target_text_sha256 must be a sha256 hex digest")
         rate = raw["sample_rate_hz"]
@@ -143,6 +150,8 @@ class LoraDelta:
         weight = raw["weight"]
         if isinstance(weight, bool) or not isinstance(weight, (int, float)):
             raise ValidationError("LoRA delta weight must be numeric")
+        if not math.isfinite(weight):
+            raise ValidationError("LoRA delta weight must be finite")
         return cls(
             example_id=str(raw["example_id"]),
             target_text_sha256=str(raw["target_text_sha256"]),
@@ -206,14 +215,29 @@ class FakeLoraAdapter:
             raise ValidationError(f"unsupported adapter version: {raw['schema_version']!r}")
         for key in ("dataset_hash", "data_manifest_hash"):
             value = raw[key]
-            if not isinstance(value, str) or len(value) != _DIGEST_LENGTH:
+            if not isinstance(value, str) or not _DIGEST_RE.fullmatch(value):
                 raise ValidationError(f"adapter {key} must be a sha256 hex digest")
         if not isinstance(raw["base_model"], str) or not isinstance(raw["training"], Mapping):
             raise ValidationError("adapter base_model/training fields are malformed")
         if not isinstance(raw["lora"], Mapping):
             raise ValidationError("adapter lora field must be an object")
         lora = dict(raw["lora"])
-        validate_conservative_lora(int(lora["r"]), float(lora["alpha"]), float(lora["max_scaling"]))
+        if not all(key in lora for key in ("r", "alpha", "max_scaling")):
+            raise ValidationError("adapter lora field is missing required keys")
+        r_value = lora["r"]
+        alpha_value = lora["alpha"]
+        max_scaling_value = lora["max_scaling"]
+        if isinstance(r_value, bool) or not isinstance(r_value, int):
+            raise ValidationError("adapter lora r must be an integer")
+        if isinstance(alpha_value, bool) or not isinstance(alpha_value, (int, float)):
+            raise ValidationError("adapter lora alpha must be numeric")
+        if not math.isfinite(alpha_value):
+            raise ValidationError("adapter lora alpha must be finite")
+        if isinstance(max_scaling_value, bool) or not isinstance(max_scaling_value, (int, float)):
+            raise ValidationError("adapter lora max_scaling must be numeric")
+        if not math.isfinite(max_scaling_value):
+            raise ValidationError("adapter lora max_scaling must be finite")
+        validate_conservative_lora(int(r_value), float(alpha_value), float(max_scaling_value))
         raw_deltas = raw["deltas"]
         if not isinstance(raw_deltas, list) or not raw_deltas:
             raise ValidationError("adapter deltas must be a non-empty list")
