@@ -10,7 +10,7 @@ import pytest
 
 from ui.constants import SCHEMA_PATH
 from ui.errors import UiValidationError
-from ui.privacy import assert_no_sensitive_text
+from ui.privacy import assert_no_sensitive_text, pinned_schema_descriptions
 
 
 def _descriptions(node: Any) -> set[str]:
@@ -61,3 +61,20 @@ def test_non_string_description_with_pii_is_screened() -> None:
 
     with pytest.raises(UiValidationError):
         assert_no_sensitive_text(payload)
+
+
+def test_non_pinned_description_value_under_description_key_is_screened() -> None:
+    """A ``description`` value outside the pinned set is ordinary screened text."""
+    payload = {"description": "Guest ada.fixture@example.com, phone +1 555 123 4567"}
+
+    with pytest.raises(UiValidationError):
+        assert_no_sensitive_text(payload)
+
+
+def test_pinned_description_text_under_other_key_is_screened() -> None:
+    """Pinned description text bypasses only the exact ``description`` key."""
+    pinned = "ISO 8601 check-in date (YYYY-MM-DD)."
+    assert pinned in pinned_schema_descriptions()
+
+    with pytest.raises(UiValidationError):
+        assert_no_sensitive_text({"service_description": pinned})

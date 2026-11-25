@@ -279,6 +279,34 @@ def test_incomplete_click_measurement_fails_closed(p2_04_report: dict[str, Any])
     assert "missing_click_measurement_seek" in payload["reasons"]
 
 
+def test_action_missing_from_both_tools_fails_closed(p2_04_report: dict[str, Any]) -> None:
+    """A click action absent from both tools' click maps is not silently ignored."""
+    adapter = _measurement(time_seconds=50, clicks=10, edit_cost=2, omit_action="loop_toggle")
+    custom = _measurement(time_seconds=45, clicks=9, edit_cost=1, omit_action="loop_toggle")
+    measured = _measured(adapter, custom)
+
+    payload = decide_go_no_go(_real_provenance_report(p2_04_report), measured).to_dict()
+
+    assert payload["decision"] == "no_go_fail_closed"
+    assert "missing_click_measurement_loop_toggle" in payload["reasons"]
+
+
+def test_action_missing_seconds_from_both_tools_fails_closed(
+    p2_04_report: dict[str, Any],
+) -> None:
+    """An action without click-seconds entries in both tools is not silently ignored."""
+    adapter = _measurement(time_seconds=50, clicks=10, edit_cost=2)
+    custom = _measurement(time_seconds=45, clicks=9, edit_cost=1)
+    adapter["click_seconds_by_action"].pop("play")
+    custom["click_seconds_by_action"].pop("play")
+    measured = _measured(adapter, custom)
+
+    payload = decide_go_no_go(_real_provenance_report(p2_04_report), measured).to_dict()
+
+    assert payload["decision"] == "no_go_fail_closed"
+    assert "missing_click_seconds_play" in payload["reasons"]
+
+
 def test_file_round_trip_is_deterministic(p2_04_report: dict[str, Any], tmp_path: Path) -> None:
     """Writing and re-reading a report produces the same decision payload."""
     metrics_path = tmp_path / "p2_04_metrics.json"
