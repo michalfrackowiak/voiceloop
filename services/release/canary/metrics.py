@@ -183,10 +183,12 @@ def score_canary(pairs: Sequence[CanaryPair], settings: CanarySettings) -> Canar
         "calls_excluded_by_status": 0,
         "calls_empty_final_record": 0,
         "calls_identity_mismatch": 0,
+        "calls_duplicate_observation": 0,
         "calls_scored": 0,
     }
     scorable = settings.scorable_statuses()
     scored: list[tuple[bool, bool, int, int, int]] = []
+    seen_call_ids: set[str] = set()
 
     for pair in pairs:
         observed_ids = [
@@ -197,6 +199,10 @@ def score_canary(pairs: Sequence[CanaryPair], settings: CanarySettings) -> Canar
         if any(call_id != pair.call_id for call_id in observed_ids):
             counts["calls_identity_mismatch"] += 1
             continue
+        if pair.call_id in seen_call_ids:
+            counts["calls_duplicate_observation"] += 1
+            continue
+        seen_call_ids.add(pair.call_id)
         if pair.arm is not Arm.CANARY:
             # Control traffic is counted but never used to judge the canary arm.
             continue
@@ -295,6 +301,7 @@ def detect_regression(metrics: CanaryMetrics, settings: CanarySettings) -> Regre
         + counts["calls_missing_outcome"]
         + counts["calls_empty_final_record"]
         + counts["calls_identity_mismatch"]
+        + counts["calls_duplicate_observation"]
     )
     if incomplete:
         return RegressionVerdict(

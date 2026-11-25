@@ -109,6 +109,8 @@ class CanaryDeployment:
                 raise ValidationError(f"{name} must be a non-blank string")
         if promotion.before_version == promotion.after_version:
             raise ValidationError("promote record has no alias change to roll back")
+        if alias != CHAMPION_ALIAS:
+            raise ValidationError("canary alias must be pinned to the champion alias")
         return cls(
             alias=alias,
             previous_version=promotion.before_version,

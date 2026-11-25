@@ -82,7 +82,7 @@ class TrafficSplit:
         """
         if not isinstance(call_id, str) or not call_id.strip():
             raise ValidationError("call_id must be a non-blank pseudonymous identifier")
-        if _DIGIT_RUN.fullmatch(call_id):
+        if _DIGIT_RUN.search(call_id):
             raise ValidationError("call_id must be pseudonymous, not a raw digit run")
 
         payload = f"{self._salt}\x00{call_id}".encode()
