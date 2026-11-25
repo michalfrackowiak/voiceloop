@@ -288,7 +288,11 @@ Lane-scoped commits: `c0be055` (format collapse in `tests/unit/evalgate_gate/tes
 
 Full-repo gates green on the hardening tree: `pytest tests/unit` 1385 passed / 1 skipped; `pytest tests/integration/test_failure_injection.py` 5 passed; `ruff check .`, `ruff format --check .` (627 files) and `mypy .` (521 files) all clean. Protected hashes re-verified after hardening: fixture `aca23a30...0a4453fd`, golden `662cdaf4...03da8e` via `verify_seal` ok, booking schema `27e9553c...b9d382aa`. No schema, threshold, alias, promotion, golden or fixture change was made.
 
-Unresolved external blockers (unchanged per handoffs P4-03/04/05/06): P4-03 harness PASS, human usability acceptance NOT DONE (needs an independent time-per-item comparison; stays `[!]` OPEN); P4-04 needs pre-declared operating point, human-reviewed labels, real teacher and paired CI; P4-05 needs §14 contract bumps and cross-service two-project wiring; P4-06 needs human runbook follow-through. Independent reviewer PASS unavailable this wave (subagent capacity exhausted); leads recorded PASS per lane.
+## Non-human wave (roadmap P4-03/04/05/06 — not-human parts)
+
+Lane-scoped commits landed and reviewer-agent-approved: `2622d56` (docs(P4-05) handoff verbatim quote), `50db99a` (P4-03 ui/ hardening regression tests), `ce0b6b9` (P4-04 teacher pre-declared operating point + `validate_report` hardening), `1de202c` (P4-06 runbook verify-section checker + links). Full-repo gates green on the tree: `pytest tests/unit` — 1421 passed, 1 skipped; `ruff check .`, `ruff format --check .` (627 files) and `mypy .` (521 files) clean; scoped `pytest tests/unit/triage_teacher tests/unit/review_ui tests/unit/runbooks` — 141 passed. Protected hashes re-verified unchanged (fixture `aca23a30...`, golden `662cdaf4...` via `verify_seal`, booking schema `27e9553c...`).
+
+## Unresolved external blockers (unchanged per handoffs P4-03/04/05/06)
 
 ## Phase 3 wave plan (pre-drafted)
 

@@ -81,10 +81,10 @@ Update rule: a task becomes `[x]` only after an independent reviewer subagent re
 
 - [x] P4-01 Canary with auto-rollback (fake-only; audited idempotent rollback)
 - [x] P4-02 Scheduled and drift-triggered retraining (fake-only; calendar tick never triggers)
-- [!] P4-03 Custom review UI — harness PASS; acceptance NOT DONE pending independent human time-per-item comparison
-- [!] P4-04 Teacher-model triage signal at scale — harness PASS; BLOCKED pending human-reviewed labels, real teacher and pre-declared operating point
-- [!] P4-05 Multi-project support — BLOCKED pending §14 contract bump and cross-service wiring
-- [!] P4-06 Operations docs — harness PASS; acceptance NOT DONE pending independent human follow-through — Runbooks: [README](docs/runbooks/README.md), [onboarding](docs/runbooks/onboarding.md), [retraining](docs/runbooks/retraining.md), [rollback](docs/runbooks/rollback.md), [deletion_requests](docs/runbooks/deletion_requests.md)
+- [!] P4-03 Custom review UI — harness PASS; non-human hardening done (missing-action fail-closed tests in `tests/unit/review_ui/test_go_no_go.py`, privacy bypass tightening in `tests/unit/review_ui/test_privacy.py`); acceptance NOT DONE pending independent human time-per-item comparison
+- [!] P4-04 Teacher-model triage signal at scale — harness PASS; non-human hardening done (`services/triage/teacher/` operating point + validation hardening); BLOCKED pending human-reviewed labels, real teacher and §14 approval of the pre-declared operating point
+- [!] P4-05 Multi-project support — BLOCKED pending §14 contract bump and cross-service wiring; seam hardening recorded in `docs/handoffs/P4-05.md` (roadmap verbatim done-when quoted, `2622d56`)
+- [!] P4-06 Operations docs — harness PASS; non-human hardening done (runbook verify-section checker + runbook links, `1de202c`); acceptance NOT DONE pending independent human follow-through
 
 ## Hardening wave (lead)
 
@@ -93,6 +93,13 @@ Update rule: a task becomes `[x]` only after an independent reviewer subagent re
 - Protected hashes re-verified unchanged after hardening: `tests/fixtures/turns.jsonl` SHA-256 `aca23a303954d035245a97f78319df3694d63611b717a2ff2131bc2e0a4453fd`; golden `verify_seal('services/datasets/golden/artifacts')` ok with `content_hash` `662cdaf43ee2d5fde03faf5e69fde196114d4f312406d94c00bf53714d03da8e`; `schemas/booking.schema.json` SHA-256 `27e9553ce1d70ba94230738a26fedd8bcf7703afe6e41d1cc8d87f55b9d382aa`.
 - Unresolved external blockers held constant (see handoffs P4-03/04/05/06): P4-03 harness PASS but human usability acceptance NOT DONE (independent time-per-item comparison needed; stays `[!]`); P4-04 needs pre-declared operating point, human-reviewed labels, real teacher and paired CI; P4-05 needs §14 contract bumps and cross-service two-project wiring; P4-06 needs human runbook follow-through.
 - Independent reviewer PASS unavailable this wave (subagent capacity exhausted); leads recorded PASS per lane. Scoped hardening suites ran 172 passed earlier in the wave (lead-recorded).
+
+### Non-human wave (roadmap P4-03/04/05/06 — not-human parts)
+
+- Commits: `2622d56` (P4-05 handoff quotes roadmap verbatim), `50db99a` (P4-03 ui/ hardening tests), `ce0b6b9` (P4-04 teacher operating point + validation hardening), `1de202c` (P4-06 runbook verify checker + links). Reviewer agents APPROVED each lane; leads re-verified scoped gates.
+- Full-repo gates green on the tree: `pytest tests/unit` — 1421 passed, 1 skipped; `ruff check .` — clean; `ruff format --check .` — clean (627 files); `mypy .` — success, 521 files. `pytest tests/unit/triage_teacher tests/unit/review_ui tests/unit/runbooks` — 141 passed.
+- Protected hashes re-verified unchanged: fixture `aca23a30...0a4453fd`, golden `verify_seal` ok with `content_hash 662cdaf4...03da8e`, booking schema `27e9553c...b9d382aa`.
+- Human-gated remainders (unchanged, see lines 84-87): P4-03 independent time-per-item usability comparison; P4-04 human-reviewed labels, real teacher, §14 operating-point approval; P4-05 §14 contract bumps + cross-service wiring; P4-06 human runbook follow-through.
 
 ## Wave plan and path boundaries (lead)
 
