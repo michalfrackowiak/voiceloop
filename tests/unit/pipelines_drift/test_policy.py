@@ -110,11 +110,13 @@ def test_calendar_tick_alone_never_triggers(
 def test_all_reasons_follow_manual_drift_data_priority(
     drift_settings: DriftSettings, fixed_clock: Clock
 ) -> None:
+    sink = InMemoryAuditSink()
     decision = decide_trigger(
         new_verified_count=50,
         drifted=True,
         settings=drift_settings,
         manual_override=ManualOverride("admin-1a2b3c4d", "review_backlog"),
+        audit_sink=sink,
         clock=fixed_clock,
     )
     assert decision.reasons == (

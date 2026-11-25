@@ -281,6 +281,7 @@ def test_cli_manual_override_writes_audit_line(
     fixed_clock: Clock,
 ) -> None:
     scores, outcomes = _sources(stable_score_window, stable_outcome_window)
+    sink = InMemoryAuditSink()
     out = io.StringIO()
     code = main(
         [
@@ -297,6 +298,7 @@ def test_cli_manual_override_writes_audit_line(
         score_source=scores,
         outcome_source=outcomes,
         pipeline=RecordingPipeline(),
+        audit_sink=sink,
         clock=fixed_clock,
         stdout=out,
     )

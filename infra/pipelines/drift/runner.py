@@ -344,7 +344,7 @@ def main(
         outcomes = outcome_source
         if scores is None or outcomes is None:
             scores, outcomes = build_fixture_replay_sources(config.fixtures_path, settings=config)
-        sink = audit_sink if audit_sink is not None else InMemoryAuditSink()
+        sink = audit_sink
         report = run_once(
             score_source=scores,
             outcome_source=outcomes,

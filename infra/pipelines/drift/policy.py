@@ -255,8 +255,8 @@ def decide_trigger(
             "triggered": triggered,
             "scheduled_tick": bool(scheduled_tick),
         }
-        sink = audit_sink if audit_sink is not None else InMemoryAuditSink()
-        sink.record(entry)
+        assert audit_sink is not None
+        audit_sink.record(entry)
         audit_recorded = True
 
     return TriggerDecision(
