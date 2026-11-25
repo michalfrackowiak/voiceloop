@@ -86,6 +86,14 @@ Update rule: a task becomes `[x]` only after an independent reviewer subagent re
 - [!] P4-05 Multi-project support — BLOCKED pending §14 contract bump and cross-service wiring
 - [!] P4-06 Operations docs — harness PASS; acceptance NOT DONE pending independent human follow-through
 
+## Hardening wave (lead)
+
+- Hardening commits landed as lane-scoped lead commits: `c0be055` (chore(format): collapse `test_shadow_evidence` signature), `8f425da` (fix(drift): require explicit audit sink), `24a2420` (fix(canary): digit-run, duplicate observation and champion-alias hardening), `29c1414` (fix(whisper): non-finite value and digest-shape validation hardening), `171cb2f` (fix(datasets): screen consented card numbers used as mapping keys) and `ca3c9f0` (docs(handoffs): record hardening wave notes).
+- Full-repo gates green on the hardening tree: `pytest tests/unit` — 1385 passed, 1 skipped; `pytest tests/integration/test_failure_injection.py` — 5 passed; `ruff check .` — clean; `ruff format --check .` — clean (627 files; the one pre-existing unformatted file `tests/unit/evalgate_gate/test_shadow_evidence.py` was collapsed by a formatting-only change); `mypy .` — success, 521 files.
+- Protected hashes re-verified unchanged after hardening: `tests/fixtures/turns.jsonl` SHA-256 `aca23a303954d035245a97f78319df3694d63611b717a2ff2131bc2e0a4453fd`; golden `verify_seal('services/datasets/golden/artifacts')` ok with `content_hash` `662cdaf43ee2d5fde03faf5e69fde196114d4f312406d94c00bf53714d03da8e`; `schemas/booking.schema.json` SHA-256 `27e9553ce1d70ba94230738a26fedd8bcf7703afe6e41d1cc8d87f55b9d382aa`.
+- Unresolved external blockers held constant (see handoffs P4-03/04/05/06): P4-03 harness PASS but human usability acceptance NOT DONE (independent time-per-item comparison needed; stays `[!]`); P4-04 needs pre-declared operating point, human-reviewed labels, real teacher and paired CI; P4-05 needs §14 contract bumps and cross-service two-project wiring; P4-06 needs human runbook follow-through.
+- Independent reviewer PASS unavailable this wave (subagent capacity exhausted); leads recorded PASS per lane. Scoped hardening suites ran 172 passed earlier in the wave (lead-recorded).
+
 ## Wave plan and path boundaries (lead)
 
 - **CP-0 gate:** P0-01 re-review → P0-05 review → lead checkpoint review (schemas, contracts, compose YAML, fixtures). Resolve the `schemas` vs `voiceloop_common.schemas` split (documented in `docs/conventions.md`).

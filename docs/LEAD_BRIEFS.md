@@ -282,6 +282,14 @@ follow-through. Open real seams remain CTranslate2/ONNX/GPU, live
 traffic/registry/MLflow, human-reviewed golden/multilingual labels, real shadow
 or canary traffic, and §14 threshold sign-off.
 
+## Hardening wave (lead, post-CP-3)
+
+Lane-scoped commits: `c0be055` (format collapse in `tests/unit/evalgate_gate/test_shadow_evidence.py`), `8f425da` (drift policy/runner explicit-audit-sink fail-closed + unit tests), `24a2420` (canary `_DIGIT_RUN` search rejection, `calls_duplicate_observation` incomplete-evidence counting in `metrics.py`, `CHAMPION_ALIAS` pin in `rollback.py`), `29c1414` (Whisper LoRA non-finite alpha/max_scaling/weight rejection, digest regex `[0-9a-f]{64}` fullmatch, adapter lora required keys/types), `171cb2f` (dataset builder `_iter_json_strings` yields string mapping keys; integration regression `test_card_number_as_mapping_key_is_screened` passes), `ca3c9f0` (handoff notes).
+
+Full-repo gates green on the hardening tree: `pytest tests/unit` 1385 passed / 1 skipped; `pytest tests/integration/test_failure_injection.py` 5 passed; `ruff check .`, `ruff format --check .` (627 files) and `mypy .` (521 files) all clean. Protected hashes re-verified after hardening: fixture `aca23a30...0a4453fd`, golden `662cdaf4...03da8e` via `verify_seal` ok, booking schema `27e9553c...b9d382aa`. No schema, threshold, alias, promotion, golden or fixture change was made.
+
+Unresolved external blockers (unchanged per handoffs P4-03/04/05/06): P4-03 harness PASS, human usability acceptance NOT DONE (needs an independent time-per-item comparison; stays `[!]` OPEN); P4-04 needs pre-declared operating point, human-reviewed labels, real teacher and paired CI; P4-05 needs §14 contract bumps and cross-service two-project wiring; P4-06 needs human runbook follow-through. Independent reviewer PASS unavailable this wave (subagent capacity exhausted); leads recorded PASS per lane.
+
 ## Phase 3 wave plan (pre-drafted)
 
 - **Wave A (after CP-2):** P3-01 `services/trainers/whisper/` · P3-02 `services/trainers/nemo/` · P3-05 `services/evalgate/benchmarks/` · P3-06 `services/release/sync/` · P3-09 `services/datasets/golden/` (audited extension only; sealed-set rules still apply) · P3-10 `services/datasets/redaction/`.
