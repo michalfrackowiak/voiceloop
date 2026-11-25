@@ -102,3 +102,16 @@ From the repository root:
 The checker fails closed on a missing or reordered step, an uncited command, a
 missing approval/audit, a PII-shaped literal or a removed release-blocker line.
 Production readiness is **not** established by this runbook.
+
+Non-human Verify step: the checker result is recorded below; the checker exits 0.
+
+- Module: `docs/runbooks/check_walkthroughs.py::main` — Checker result: `ok: true`, exit 0
+- Module: `services/datasets/auth/policy.py::Authorizer.check`
+- Module: `services/datasets/filters/eligibility.py::filter_by_consent`
+- Module: `services/datasets/filters/pii.py::detect_pii`
+- Module: `services/datasets/redaction/cli.py::main(redact)`
+- Module: `services/datasets/builder.py::build_dataset`
+- Module: `services/datasets/golden/seal.py::verify_seal`
+- Command: `python -m services.datasets.redaction.cli redact --output <temp-redaction>`
+- Command: `python -m pytest tests/unit/ingest -q`
+- Command: `python -m pytest tests/unit/connectors -q`

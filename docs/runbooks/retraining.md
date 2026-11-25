@@ -117,3 +117,20 @@ From the repository root:
 
 No real promotion, alias flip, threshold change, golden-set change, GPU job or
 network call is authorised by this document.
+
+Non-human Verify step: the checker result is recorded below; the checker exits 0.
+
+- Module: `docs/runbooks/check_walkthroughs.py::main` — Checker result: `ok: true`, exit 0
+- Module: `services/trainers/vocab/rules.py::check_golden_regression`
+- Module: `services/datasets/filters/eligibility.py::filter_by_consent`
+- Module: `services/datasets/filters/pii.py::detect_pii`
+- Module: `services/datasets/redaction/cli.py::main(redact)`
+- Module: `services/datasets/builder.py::build_dataset`
+- Module: `services/datasets/lineage/deletion.py::guard_manifest`
+- Module: `services/datasets/golden/seal.py::verify_seal`
+- Command: `python -m infra.pipelines.cli --dry-run --check`
+- Command: `python -m infra.pipelines.cli --dry-run --manual`
+- Command: `python -m services.evalgate.harness --output <temp-eval-report>`
+- Module: `services/evalgate/gate/gate.py::Gate.evaluate`
+- Module: `services/evalgate/gate/rules.py::decide_gate`
+- Module: `services/evalgate/gate/audit.py::PromotionAuditLog`

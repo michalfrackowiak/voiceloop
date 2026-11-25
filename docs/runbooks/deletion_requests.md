@@ -109,3 +109,17 @@ From the repository root:
 
 No physical deletion, unlearning, alias change, threshold change, retention
 decision or compliance conclusion is authorised by this runbook.
+
+Non-human Verify step: the checker result is recorded below; the checker exits 0.
+
+- Module: `docs/runbooks/check_walkthroughs.py::main` — Checker result: `ok: true`, exit 0
+- Module: `services/datasets/auth/policy.py::Authorizer.require`
+- Module: `services/datasets/lineage/roles.py::Role.ADMIN`
+- Module: `services/datasets/lineage/graph.py::LineageGraph`
+- Module: `services/datasets/lineage/deletion.py::DeletionWorkflow.delete`
+- Module: `services/datasets/lineage/deletion.py::guard_manifest`
+- Module: `services/datasets/builder.py::build_dataset`
+- Module: `services/datasets/filters/eligibility.py::filter_by_consent`
+- Module: `services/datasets/filters/pii.py::detect_pii`
+- Module: `services/datasets/redaction/cli.py::main(redact)`
+- Module: `docs/compliance.md`

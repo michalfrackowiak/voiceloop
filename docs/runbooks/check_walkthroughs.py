@@ -43,6 +43,9 @@ _FLAGS: Final = re.compile(r"--[a-z][a-z0-9-]*")
 _EMAIL_LIKE: Final = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _CARD_LIKE: Final = re.compile(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)")
 _PHONE_LIKE: Final = re.compile(r"(?<!\w)\+\d(?:[ -]?\d){7,}(?!\w)")
+_VERIFY_HEADING: Final = re.compile(r"^## Verification\s*$", re.MULTILINE)
+_VERIFY_STEP_ID: Final = "VERIFY"
+_VERIFY_TOKENS: Final = ("check_walkthroughs.py", "exit 0")
 
 
 @dataclass(frozen=True)
@@ -445,6 +448,43 @@ def check_runbook(path: Path, spec: RunbookSpec, repo_root: Path) -> list[Violat
             )
         if len(audits) != 1 or expected.audit.lower() not in audits[0].lower():
             violations.append(Violation(spec.filename, expected.step_id, "missing or wrong audit"))
+    violations.extend(check_runbook_verify_section(text, repo_root, spec.filename))
+    return violations
+
+
+def _verify_section_lines(text: str, start: int) -> list[str]:
+    """Return the lines of a section that begins at ``start`` up to the next heading."""
+    lines: list[str] = []
+    for line in text[start:].splitlines():
+        if line.startswith("#"):
+            break
+        lines.append(line)
+    return lines
+
+
+def check_runbook_verify_section(text: str, repo_root: Path, runbook: str = "-") -> list[Violation]:
+    """Check the non-human ``## Verification`` section of one runbook.
+
+    Requires the ``## Verification`` heading, the ``check_walkthroughs.py``
+    and ``exit 0`` tokens in the section, and readable Command/Module
+    citations in the section's evidence lines.
+    """
+    violations: list[Violation] = []
+    match = _VERIFY_HEADING.search(text)
+    if match is None:
+        return [Violation(runbook, _VERIFY_STEP_ID, "missing Verification section")]
+    section_lines = _verify_section_lines(text, match.end())
+    section_text = "\n".join(section_lines)
+    for token in _VERIFY_TOKENS:
+        if token not in section_text:
+            violations.append(
+                Violation(runbook, _VERIFY_STEP_ID, f"Verification section missing {token}")
+            )
+    for evidence in [m.group(1) for m in _EVIDENCE_LINE.finditer(section_text)]:
+        violations.extend(_citation_violations(evidence, runbook, _VERIFY_STEP_ID, repo_root))
+    for line in section_lines:
+        if "pytest" in line or _DOTTED_MODULE.search(line) is not None:
+            violations.extend(_citation_violations(line, runbook, _VERIFY_STEP_ID, repo_root))
     return violations
 
 

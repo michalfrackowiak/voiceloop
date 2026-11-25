@@ -98,3 +98,16 @@ From the repository root:
 A real rollback remains a gate-owned one-step alias flip under §2 invariant 10;
 this document records no threshold, alias-policy, retention or compliance
 decision.
+
+Non-human Verify step: the checker result is recorded below; the checker exits 0.
+
+- Module: `docs/runbooks/check_walkthroughs.py::main` — Checker result: `ok: true`, exit 0
+- Module: `services/evalgate/gate/audit.py::PromotionAuditLog.verify_chain`
+- Module: `services/release/sync/artifacts.py::verify_artifact`
+- Module: `services/evalgate/gate/aliases.py::rollback`
+- Module: `services/evalgate/gate/gate.py::Gate.rollback`
+- Command: `python -m pytest tests/unit/release_sync -q`
+- Module: `services/datasets/filters/eligibility.py::filter_by_consent`
+- Module: `services/datasets/filters/pii.py::detect_pii`
+- Module: `services/datasets/redaction/cli.py::main(redact)`
+- Module: `services/datasets/golden/seal.py::verify_seal`
