@@ -204,9 +204,7 @@ def test_report_predating_evaluated_artifact_is_stale() -> None:
         ("results_champion", 37, "champion results exceed turns_observed"),
     ],
 )
-def test_count_exceeding_turns_observed_is_refused(
-    field: str, value: int, reason: str
-) -> None:
+def test_count_exceeding_turns_observed_is_refused(field: str, value: int, reason: str) -> None:
     """A count cannot claim more work than the turns observed in shadow mode."""
     report = make_shadow_report()
     report["sample_counts"][field] = value
