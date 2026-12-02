@@ -1,0 +1,1393 @@
+{
+  "artifact_type": "voiceloop.review.metrics",
+  "generated_at": "2026-11-25T10:00:00Z",
+  "limitations": [
+    "synthetic_fake_reviews_only_not_human_labels",
+    "no_clickstream_or_ui_timing_measured",
+    "prefill_agreement_is_descriptive_not_causal",
+    "golden_candidates_are_sealed_synthetic_stand_in_only",
+    "no_promotion_or_alias_or_threshold_change",
+    "no_production_readiness_claim"
+  ],
+  "provenance": {
+    "audio_bytes_in_report": false,
+    "fixture_hash_unchanged": true,
+    "fixture_sha256": "aca23a303954d035245a97f78319df3694d63611b717a2ff2131bc2e0a4453fd",
+    "fixtures_path": "tests/fixtures/turns.jsonl",
+    "golden_artifact_dir": "services/datasets/golden/artifacts",
+    "golden_content_hash": "662cdaf43ee2d5fde03faf5e69fde196114d4f312406d94c00bf53714d03da8e",
+    "golden_files_hash_unchanged": true,
+    "golden_review_mode": "simulated_synthetic_labels",
+    "golden_seal_ok": true,
+    "golden_synthetic": true,
+    "golden_used_for_training_or_tuning": false,
+    "golden_version": "golden.v1",
+    "golden_workflow_stand_in": true,
+    "network_used": false,
+    "real_reviewers_used": false
+  },
+  "report_schema_version": "internal-1.0.0",
+  "scope": {
+    "alias_threshold_change": "none",
+    "custom_ui_decision": "not_made",
+    "production_readiness": "not_claimed",
+    "promotion": "not_evaluated",
+    "purpose": "input_to_p4_03_go_no_go_only"
+  },
+  "sections": {
+    "golden_inter_reviewer": {
+      "both_agreement_count": 36,
+      "both_agreement_rate": 1.0,
+      "candidates": 36,
+      "interpretation": "not_human_inter_reviewer_reliability",
+      "reviewers": "scripted_synthetic_reviewers",
+      "sealed_agreement_count": 36,
+      "slots_agreement_count": 36,
+      "slots_agreement_rate": 1.0,
+      "source": "sealed_synthetic_golden_candidates",
+      "transcript_agreement_count": 36,
+      "transcript_agreement_rate": 1.0
+    },
+    "per_item": {
+      "edit_distance_summary": {
+        "count": 72,
+        "max_distance": 22,
+        "mean_distance": 1.4722222222222223,
+        "median_distance": 0.0,
+        "min_distance": 0,
+        "total_distance": 106
+      },
+      "edit_distances": [
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "corrected_length": 41,
+          "distance": 0,
+          "event_id": "9466a6c2-b296-5742-871f-4370adebab26",
+          "hypothesis_length": 41,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "corrected_length": 41,
+          "distance": 0,
+          "event_id": "9466a6c2-b296-5742-871f-4370adebab26",
+          "hypothesis_length": 41,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "corrected_length": 72,
+          "distance": 0,
+          "event_id": "8c914c5c-64a3-5bcf-924b-02a709aca681",
+          "hypothesis_length": 72,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "corrected_length": 72,
+          "distance": 0,
+          "event_id": "8c914c5c-64a3-5bcf-924b-02a709aca681",
+          "hypothesis_length": 72,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "corrected_length": 24,
+          "distance": 0,
+          "event_id": "b414f6a8-4ece-5853-a854-3f7a45bee35b",
+          "hypothesis_length": 24,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "corrected_length": 24,
+          "distance": 0,
+          "event_id": "b414f6a8-4ece-5853-a854-3f7a45bee35b",
+          "hypothesis_length": 24,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "corrected_length": 26,
+          "distance": 0,
+          "event_id": "b35217ac-009d-52ab-83e8-9040f5dbf0b5",
+          "hypothesis_length": 26,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "corrected_length": 26,
+          "distance": 0,
+          "event_id": "b35217ac-009d-52ab-83e8-9040f5dbf0b5",
+          "hypothesis_length": 26,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "corrected_length": 44,
+          "distance": 0,
+          "event_id": "53c6804c-ec96-5a58-aae3-27258d4e9b57",
+          "hypothesis_length": 44,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "corrected_length": 44,
+          "distance": 0,
+          "event_id": "53c6804c-ec96-5a58-aae3-27258d4e9b57",
+          "hypothesis_length": 44,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "corrected_length": 53,
+          "distance": 0,
+          "event_id": "f6ccf533-bf8a-5bf9-8fbe-b460cc66c046",
+          "hypothesis_length": 53,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "corrected_length": 53,
+          "distance": 0,
+          "event_id": "f6ccf533-bf8a-5bf9-8fbe-b460cc66c046",
+          "hypothesis_length": 53,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "corrected_length": 38,
+          "distance": 0,
+          "event_id": "704eaae6-18e6-5834-b9f3-a27f0d197f11",
+          "hypothesis_length": 38,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "corrected_length": 38,
+          "distance": 0,
+          "event_id": "704eaae6-18e6-5834-b9f3-a27f0d197f11",
+          "hypothesis_length": 38,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "corrected_length": 83,
+          "distance": 0,
+          "event_id": "23a66c89-59a5-5943-ba87-002bc3d94034",
+          "hypothesis_length": 83,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "corrected_length": 83,
+          "distance": 0,
+          "event_id": "23a66c89-59a5-5943-ba87-002bc3d94034",
+          "hypothesis_length": 83,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "corrected_length": 22,
+          "distance": 14,
+          "event_id": "7f013a14-6cc1-53ed-9bb3-ed234aa6867d",
+          "hypothesis_length": 11,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "corrected_length": 22,
+          "distance": 14,
+          "event_id": "7f013a14-6cc1-53ed-9bb3-ed234aa6867d",
+          "hypothesis_length": 11,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "corrected_length": 45,
+          "distance": 0,
+          "event_id": "414f1607-70ab-56d3-864b-bf9d0732a1e6",
+          "hypothesis_length": 45,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "corrected_length": 45,
+          "distance": 0,
+          "event_id": "414f1607-70ab-56d3-864b-bf9d0732a1e6",
+          "hypothesis_length": 45,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "corrected_length": 48,
+          "distance": 0,
+          "event_id": "5eba12e4-6c66-503f-9ae6-51a83e856e56",
+          "hypothesis_length": 48,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "corrected_length": 48,
+          "distance": 0,
+          "event_id": "5eba12e4-6c66-503f-9ae6-51a83e856e56",
+          "hypothesis_length": 48,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "corrected_length": 58,
+          "distance": 0,
+          "event_id": "5506a591-2309-5843-8cfc-b3d7752432a5",
+          "hypothesis_length": 58,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "corrected_length": 58,
+          "distance": 0,
+          "event_id": "5506a591-2309-5843-8cfc-b3d7752432a5",
+          "hypothesis_length": 58,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "corrected_length": 16,
+          "distance": 0,
+          "event_id": "aa58422f-d067-564b-828e-0c460480db14",
+          "hypothesis_length": 16,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "corrected_length": 16,
+          "distance": 0,
+          "event_id": "aa58422f-d067-564b-828e-0c460480db14",
+          "hypothesis_length": 16,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "corrected_length": 0,
+          "distance": 0,
+          "event_id": "b00d419c-8694-589b-bec2-374374401955",
+          "hypothesis_length": 0,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "corrected_length": 0,
+          "distance": 0,
+          "event_id": "b00d419c-8694-589b-bec2-374374401955",
+          "hypothesis_length": 0,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "corrected_length": 0,
+          "distance": 22,
+          "event_id": "8ef5fbde-7893-5aef-8229-3c63d7e99490",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "corrected_length": 0,
+          "distance": 22,
+          "event_id": "8ef5fbde-7893-5aef-8229-3c63d7e99490",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "corrected_length": 0,
+          "distance": 6,
+          "event_id": "e595df64-412c-5bb8-adac-c01af4d05dfd",
+          "hypothesis_length": 6,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "corrected_length": 0,
+          "distance": 6,
+          "event_id": "e595df64-412c-5bb8-adac-c01af4d05dfd",
+          "hypothesis_length": 6,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "corrected_length": 83,
+          "distance": 0,
+          "event_id": "cd95cea2-01da-5598-b300-dbbaecc93a17",
+          "hypothesis_length": 83,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "corrected_length": 83,
+          "distance": 0,
+          "event_id": "cd95cea2-01da-5598-b300-dbbaecc93a17",
+          "hypothesis_length": 83,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "corrected_length": 24,
+          "distance": 0,
+          "event_id": "47d72a46-2aac-5238-beb4-83b7a8e0f8de",
+          "hypothesis_length": 24,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "corrected_length": 24,
+          "distance": 0,
+          "event_id": "47d72a46-2aac-5238-beb4-83b7a8e0f8de",
+          "hypothesis_length": 24,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "corrected_length": 6,
+          "distance": 0,
+          "event_id": "e088e782-ded8-59a7-8cf2-2604d55bbd5f",
+          "hypothesis_length": 6,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "corrected_length": 6,
+          "distance": 0,
+          "event_id": "e088e782-ded8-59a7-8cf2-2604d55bbd5f",
+          "hypothesis_length": 6,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "corrected_length": 59,
+          "distance": 0,
+          "event_id": "37f329f2-d390-5324-9f61-780c47a13944",
+          "hypothesis_length": 59,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "corrected_length": 59,
+          "distance": 0,
+          "event_id": "37f329f2-d390-5324-9f61-780c47a13944",
+          "hypothesis_length": 59,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "corrected_length": 22,
+          "distance": 0,
+          "event_id": "083a3c6e-f487-5433-b29d-f6ab73400e17",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "corrected_length": 22,
+          "distance": 0,
+          "event_id": "083a3c6e-f487-5433-b29d-f6ab73400e17",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "corrected_length": 20,
+          "distance": 4,
+          "event_id": "2f92d368-40be-5362-9798-72f05b8fbfcf",
+          "hypothesis_length": 19,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "corrected_length": 20,
+          "distance": 4,
+          "event_id": "2f92d368-40be-5362-9798-72f05b8fbfcf",
+          "hypothesis_length": 19,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "corrected_length": 17,
+          "distance": 0,
+          "event_id": "f90dd53e-e9c6-55a1-8bf3-2a9dcf407fee",
+          "hypothesis_length": 17,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "corrected_length": 17,
+          "distance": 0,
+          "event_id": "f90dd53e-e9c6-55a1-8bf3-2a9dcf407fee",
+          "hypothesis_length": 17,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "corrected_length": 13,
+          "distance": 0,
+          "event_id": "9ef45ae6-07f2-53e0-9b81-f01869e81680",
+          "hypothesis_length": 13,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "corrected_length": 13,
+          "distance": 0,
+          "event_id": "9ef45ae6-07f2-53e0-9b81-f01869e81680",
+          "hypothesis_length": 13,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "corrected_length": 41,
+          "distance": 0,
+          "event_id": "1a25209d-ed4d-5f1a-826b-6afdd8ec10f8",
+          "hypothesis_length": 41,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "corrected_length": 41,
+          "distance": 0,
+          "event_id": "1a25209d-ed4d-5f1a-826b-6afdd8ec10f8",
+          "hypothesis_length": 41,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "corrected_length": 68,
+          "distance": 0,
+          "event_id": "91fbe666-8f61-50b9-b1fb-4e784ab50972",
+          "hypothesis_length": 68,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "corrected_length": 68,
+          "distance": 0,
+          "event_id": "91fbe666-8f61-50b9-b1fb-4e784ab50972",
+          "hypothesis_length": 68,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "corrected_length": 42,
+          "distance": 0,
+          "event_id": "8e9dfb9f-cdda-599b-a6a0-3bc35abff9a7",
+          "hypothesis_length": 42,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "corrected_length": 42,
+          "distance": 0,
+          "event_id": "8e9dfb9f-cdda-599b-a6a0-3bc35abff9a7",
+          "hypothesis_length": 42,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "corrected_length": 22,
+          "distance": 0,
+          "event_id": "59a35655-878d-5204-9aa0-b7ad46f4cbf7",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "corrected_length": 22,
+          "distance": 0,
+          "event_id": "59a35655-878d-5204-9aa0-b7ad46f4cbf7",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "corrected_length": 80,
+          "distance": 0,
+          "event_id": "0e5436d1-4f86-5b91-8634-a5aa743e1fed",
+          "hypothesis_length": 80,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "corrected_length": 80,
+          "distance": 0,
+          "event_id": "0e5436d1-4f86-5b91-8634-a5aa743e1fed",
+          "hypothesis_length": 80,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "corrected_length": 28,
+          "distance": 0,
+          "event_id": "836f5f56-ccbc-5c66-839c-721f866ffe1e",
+          "hypothesis_length": 28,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "corrected_length": 28,
+          "distance": 0,
+          "event_id": "836f5f56-ccbc-5c66-839c-721f866ffe1e",
+          "hypothesis_length": 28,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "corrected_length": 37,
+          "distance": 0,
+          "event_id": "56ac7eae-050e-5695-8b20-db8ce252afc1",
+          "hypothesis_length": 37,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "corrected_length": 37,
+          "distance": 0,
+          "event_id": "56ac7eae-050e-5695-8b20-db8ce252afc1",
+          "hypothesis_length": 37,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "corrected_length": 63,
+          "distance": 0,
+          "event_id": "a535ebca-299b-54a8-a6bc-bd14f14e57ed",
+          "hypothesis_length": 63,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "corrected_length": 63,
+          "distance": 0,
+          "event_id": "a535ebca-299b-54a8-a6bc-bd14f14e57ed",
+          "hypothesis_length": 63,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "corrected_length": 0,
+          "distance": 7,
+          "event_id": "7fa5f2b9-a888-577c-b95e-29ba08fadbb2",
+          "hypothesis_length": 7,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "corrected_length": 0,
+          "distance": 7,
+          "event_id": "7fa5f2b9-a888-577c-b95e-29ba08fadbb2",
+          "hypothesis_length": 7,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "corrected_length": 37,
+          "distance": 0,
+          "event_id": "e78fdb26-871e-586b-8d31-967910f3b028",
+          "hypothesis_length": 37,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "corrected_length": 37,
+          "distance": 0,
+          "event_id": "e78fdb26-871e-586b-8d31-967910f3b028",
+          "hypothesis_length": 37,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "corrected_length": 17,
+          "distance": 0,
+          "event_id": "1eea3c7b-a60f-581c-be1d-da5303cafa77",
+          "hypothesis_length": 17,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "corrected_length": 17,
+          "distance": 0,
+          "event_id": "1eea3c7b-a60f-581c-be1d-da5303cafa77",
+          "hypothesis_length": 17,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "corrected_length": 22,
+          "distance": 0,
+          "event_id": "d86544ae-f160-5f15-b733-63912b855c4d",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-blind",
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "corrected_length": 22,
+          "distance": 0,
+          "event_id": "d86544ae-f160-5f15-b733-63912b855c4d",
+          "hypothesis_length": 22,
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "turn_index": 5
+        }
+      ],
+      "item_times": [
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "event_id": "9466a6c2-b296-5742-871f-4370adebab26",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "event_id": "9466a6c2-b296-5742-871f-4370adebab26",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "event_id": "8c914c5c-64a3-5bcf-924b-02a709aca681",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "event_id": "8c914c5c-64a3-5bcf-924b-02a709aca681",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "event_id": "b414f6a8-4ece-5853-a854-3f7a45bee35b",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "event_id": "b414f6a8-4ece-5853-a854-3f7a45bee35b",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "event_id": "b35217ac-009d-52ab-83e8-9040f5dbf0b5",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "event_id": "b35217ac-009d-52ab-83e8-9040f5dbf0b5",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "event_id": "53c6804c-ec96-5a58-aae3-27258d4e9b57",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "event_id": "53c6804c-ec96-5a58-aae3-27258d4e9b57",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0001",
+          "event_id": "f6ccf533-bf8a-5bf9-8fbe-b460cc66c046",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0001",
+          "event_id": "f6ccf533-bf8a-5bf9-8fbe-b460cc66c046",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "event_id": "704eaae6-18e6-5834-b9f3-a27f0d197f11",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "event_id": "704eaae6-18e6-5834-b9f3-a27f0d197f11",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "event_id": "23a66c89-59a5-5943-ba87-002bc3d94034",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "event_id": "23a66c89-59a5-5943-ba87-002bc3d94034",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "event_id": "7f013a14-6cc1-53ed-9bb3-ed234aa6867d",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "event_id": "7f013a14-6cc1-53ed-9bb3-ed234aa6867d",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "event_id": "414f1607-70ab-56d3-864b-bf9d0732a1e6",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "event_id": "414f1607-70ab-56d3-864b-bf9d0732a1e6",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "event_id": "5eba12e4-6c66-503f-9ae6-51a83e856e56",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "event_id": "5eba12e4-6c66-503f-9ae6-51a83e856e56",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0002",
+          "event_id": "5506a591-2309-5843-8cfc-b3d7752432a5",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0002",
+          "event_id": "5506a591-2309-5843-8cfc-b3d7752432a5",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "event_id": "aa58422f-d067-564b-828e-0c460480db14",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "event_id": "aa58422f-d067-564b-828e-0c460480db14",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "event_id": "b00d419c-8694-589b-bec2-374374401955",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "event_id": "b00d419c-8694-589b-bec2-374374401955",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "event_id": "8ef5fbde-7893-5aef-8229-3c63d7e99490",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "event_id": "8ef5fbde-7893-5aef-8229-3c63d7e99490",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "event_id": "e595df64-412c-5bb8-adac-c01af4d05dfd",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "event_id": "e595df64-412c-5bb8-adac-c01af4d05dfd",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "event_id": "cd95cea2-01da-5598-b300-dbbaecc93a17",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "event_id": "cd95cea2-01da-5598-b300-dbbaecc93a17",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0003",
+          "event_id": "47d72a46-2aac-5238-beb4-83b7a8e0f8de",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0003",
+          "event_id": "47d72a46-2aac-5238-beb4-83b7a8e0f8de",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "event_id": "e088e782-ded8-59a7-8cf2-2604d55bbd5f",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "event_id": "e088e782-ded8-59a7-8cf2-2604d55bbd5f",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "event_id": "37f329f2-d390-5324-9f61-780c47a13944",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "event_id": "37f329f2-d390-5324-9f61-780c47a13944",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "event_id": "083a3c6e-f487-5433-b29d-f6ab73400e17",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "event_id": "083a3c6e-f487-5433-b29d-f6ab73400e17",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "event_id": "2f92d368-40be-5362-9798-72f05b8fbfcf",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "event_id": "2f92d368-40be-5362-9798-72f05b8fbfcf",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "event_id": "f90dd53e-e9c6-55a1-8bf3-2a9dcf407fee",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "event_id": "f90dd53e-e9c6-55a1-8bf3-2a9dcf407fee",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0004",
+          "event_id": "9ef45ae6-07f2-53e0-9b81-f01869e81680",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0004",
+          "event_id": "9ef45ae6-07f2-53e0-9b81-f01869e81680",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "event_id": "1a25209d-ed4d-5f1a-826b-6afdd8ec10f8",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "event_id": "1a25209d-ed4d-5f1a-826b-6afdd8ec10f8",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "event_id": "91fbe666-8f61-50b9-b1fb-4e784ab50972",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "event_id": "91fbe666-8f61-50b9-b1fb-4e784ab50972",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "event_id": "8e9dfb9f-cdda-599b-a6a0-3bc35abff9a7",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "event_id": "8e9dfb9f-cdda-599b-a6a0-3bc35abff9a7",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "event_id": "59a35655-878d-5204-9aa0-b7ad46f4cbf7",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "event_id": "59a35655-878d-5204-9aa0-b7ad46f4cbf7",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "event_id": "0e5436d1-4f86-5b91-8634-a5aa743e1fed",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "event_id": "0e5436d1-4f86-5b91-8634-a5aa743e1fed",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0005",
+          "event_id": "836f5f56-ccbc-5c66-839c-721f866ffe1e",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0005",
+          "event_id": "836f5f56-ccbc-5c66-839c-721f866ffe1e",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "event_id": "56ac7eae-050e-5695-8b20-db8ce252afc1",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "event_id": "56ac7eae-050e-5695-8b20-db8ce252afc1",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 0
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "event_id": "a535ebca-299b-54a8-a6bc-bd14f14e57ed",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "event_id": "a535ebca-299b-54a8-a6bc-bd14f14e57ed",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 1
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "event_id": "7fa5f2b9-a888-577c-b95e-29ba08fadbb2",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "event_id": "7fa5f2b9-a888-577c-b95e-29ba08fadbb2",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 2
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "event_id": "e78fdb26-871e-586b-8d31-967910f3b028",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "event_id": "e78fdb26-871e-586b-8d31-967910f3b028",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 3
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "event_id": "1eea3c7b-a60f-581c-be1d-da5303cafa77",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "event_id": "1eea3c7b-a60f-581c-be1d-da5303cafa77",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 4
+        },
+        {
+          "blind": true,
+          "call_id": "call-0006",
+          "event_id": "d86544ae-f160-5f15-b733-63912b855c4d",
+          "reviewer_id": "reviewer-fixture-blind",
+          "seconds": 72.0,
+          "turn_index": 5
+        },
+        {
+          "blind": false,
+          "call_id": "call-0006",
+          "event_id": "d86544ae-f160-5f15-b733-63912b855c4d",
+          "reviewer_id": "reviewer-fixture-prefilled",
+          "seconds": 72.0,
+          "turn_index": 5
+        }
+      ],
+      "routing_label_distribution": {
+        "both_fine": 52,
+        "parser_wrong": 8,
+        "stt_wrong": 4,
+        "unusable_audio": 8
+      },
+      "time_summary": {
+        "count": 72,
+        "max_seconds": 72.0,
+        "mean_seconds": 72.0,
+        "median_seconds": 72.0,
+        "min_seconds": 72.0,
+        "total_seconds": 5184.0
+      }
+    },
+    "prefill_anchoring": {
+      "both_agreement_count": 36,
+      "both_agreement_rate": 1.0,
+      "interpretation": "descriptive_only_no_causal_claim",
+      "paired_items": 36,
+      "slots_agreement_count": 36,
+      "slots_agreement_rate": 1.0,
+      "transcript_agreement_count": 36,
+      "transcript_agreement_rate": 1.0,
+      "unpaired_events": 0
+    }
+  },
+  "settings": {
+    "clock_source": "injected_fake_clock",
+    "review_source": "fixture_review_result_source",
+    "scripted_duration_seconds": 72.0
+  },
+  "status": "SYNTHETIC/FIXTURE STAND-IN - NOT A PRODUCTION REVIEW"
+}

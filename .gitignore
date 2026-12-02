@@ -20,6 +20,8 @@ venv/
 !.env.example
 
 # Local runtime artifacts
+.artifacts/
+services/datasets/redaction/artifacts/
 mlruns/
 mlflow.db/
 *.log

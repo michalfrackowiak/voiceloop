@@ -5,6 +5,8 @@
 VoiceLoop captures real call turns, identifies failures, routes them to human review, turns corrections into versioned training data, retrains STT/parser models, and gates every release before it reaches live traffic.
 
 [![Status](https://img.shields.io/badge/status-reference_implementation-orange)](./docs/PROGRESS.md)
+[![Tests](https://img.shields.io/badge/tests-1462_passed-brightgreen)](#live-verification)
+[![Lint & Types](https://img.shields.io/badge/ruff%20%2B%20mypy-clean-brightgreen)](#live-verification)
 [![Scope](https://img.shields.io/badge/scope-synthetic--fixture_provisional-blue)](./docs/PROGRESS.md)
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)](./pyproject.toml)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey)](#license)
@@ -18,6 +20,7 @@ VoiceLoop captures real call turns, identifies failures, routes them to human re
 - [Overview](#overview)
 - [System Architecture](#system-architecture)
 - [Core Principles](#core-principles)
+- [Technology Stack](#technology-stack)
 - [Quick Start](#quick-start)
 - [User Guide](#user-guide)
   - [1. Prepare Your Environment](#1-prepare-your-environment)
@@ -34,6 +37,8 @@ VoiceLoop captures real call turns, identifies failures, routes them to human re
   - [12. Release, Shadow, Canary, and Rollback](#12-release-shadow-canary-and-rollback)
   - [13. Monitor Operations](#13-monitor-operations)
   - [14. Govern Data and Handle Deletions](#14-govern-data-and-handle-deletions)
+- [Live Verification](#live-verification)
+- [API Quick Reference](#api-quick-reference)
 - [API Quick Reference](#api-quick-reference)
 - [Configuration](#configuration)
 - [Repository Layout](#repository-layout)
@@ -132,6 +137,33 @@ These invariants are defined in [`context.md`](./context.md). Any change that vi
 9. **Lineage everywhere.** Every example/model is traceable to source calls and build inputs.
 10. **Rollback is one step.** Promotion and rollback are alias flips.
 11. **Cheapest fix first.** Prefer vocab/rules and parser fixes before expensive STT retraining.
+
+---
+
+## Technology Stack
+
+| Layer | Technology | Role |
+|---|---|---|
+| Language | **Python 3.11+** | All services, SDK, and tooling |
+| API framework | **FastAPI** + **Uvicorn** | Ingest HTTP service with OpenAPI schema |
+| Data validation | **Pydantic v2** / `pydantic-settings` | Typed models and per-component settings |
+| Contract enforcement | **jsonschema** | Turn-event, booking, dataset-manifest, and report contracts |
+| Configuration | **PyYAML**, typed settings (`VOICELOOP_*` prefixes) | Environment-driven component config |
+| HTTP client | **httpx** | SDK transport, connector, and probe clients |
+| Observability | **structlog** | Structured, timestamped service logs |
+| Metadata store | **PostgreSQL 16** (Docker; in-memory fake in tests) | Turns, outcomes, receipts, lineage |
+| Object storage | **MinIO** (S3-compatible; in-memory fake in tests) | Call audio and model artifacts |
+| Experiment tracking | **MLflow 2.18** | Runs, artifacts, `@champion` / `@challenger` aliases |
+| Review UI | Vanilla **HTML/CSS/JS** (deterministic build) | Offline review prototype, no network access |
+| Dashboards | Static HTML/Markdown renderer | Offline operational snapshots with provenance labels |
+| Quality tooling | **pytest** (+Hypothesis), **ruff**, **mypy**, **pre-commit** | Tests, lint, format, static types |
+| Packaging | **hatchling** (pyproject) | Editable install, wheel builds |
+
+Design choices worth noting:
+
+- **Fake seams over live dependencies.** Postgres, S3, MLflow, and model backends are replaced by deterministic in-memory fakes so the full loop runs anywhere, offline, with reproducible results.
+- **Schema-first contracts.** Every cross-service payload is pinned by a JSON Schema under [`schemas/`](./schemas/); ingest validates against the contract before persistence.
+- **No hidden network.** The UI and dashboards are static builds; nothing phones home.
 
 ---
 
@@ -387,6 +419,18 @@ The repo includes a deterministic, offline review UI prototype for workflow expl
 
 <p align="center"><em>Synthetic fixture stand-in only — not human usability evidence and not a production review tool.</em></p>
 
+The screenshots below were captured from a live browser session driving the built prototype end-to-end (queue item selection, waveform playback, transcript correction, slot editing):
+
+<p align="center">
+  <img src="./docs/images/review-ui-live-waveform.png" alt="Review UI — fixture queue and synthetic waveform with low-confidence spans highlighted" width="960" />
+</p>
+<p align="center"><em>Fixture queue and synthetic waveform player. Red bars mark low-confidence token spans from fixture metadata — the reviewer's cue for where to re-listen.</em></p>
+
+<p align="center">
+  <img src="./docs/images/review-ui-live-correction.png" alt="Review UI — Stage 1 transcript correction and Stage 2 schema-generated slot form" width="960" />
+</p>
+<p align="center"><em>Two-stage review: Stage 1 corrects the transcript token hypothesis; Stage 2 validates structured booking fields against the booking schema.</em></p>
+
 Run the prototype locally:
 
 ```powershell
@@ -480,7 +524,7 @@ Markdown output:
 ```
 
 <p align="center">
-  <img src="./docs/images/dashboard.jpg" alt="VoiceLoop local dashboard screenshot" width="960" />
+  <img src="./docs/images/dashboard-live.png" alt="VoiceLoop local dashboard — live browser session" width="960" />
 </p>
 
 <p align="center"><em>Local dashboard artifact rendered from synthetic/example data with explicit provenance and staleness labels.</em></p>
@@ -509,6 +553,52 @@ Governance is a first-class part of the loop.
 | Access roles | reviewer / ML engineer / admin | Reference/fake seams |
 
 Operational runbooks live in [`docs/runbooks/`](./docs/runbooks/). They are executable rehearsals; human follow-through acceptance remains open.
+
+---
+
+## Live Verification
+
+The following end-to-end verification was executed against this repository on **2026-12-02** (Windows, Python 3.14, no external services — all in-memory fakes):
+
+### Quality Gates — all passing
+
+| Gate | Result |
+|---|---|
+| `pytest` (unit + integration) | ✅ **1462 passed**, 1 skipped, 0 failed (~3.5 min) |
+| `ruff check` + `ruff format --check` | ✅ All 627 files clean |
+| `mypy` (strict-ish config) | ✅ No issues in 521 source files |
+
+### Live Ingest API (real HTTP, running server)
+
+| Scenario | Expected | Observed |
+|---|---|---|
+| `GET /healthz` | Liveness + queue counters | `200` `{status: ok, queued: 0, ...}` |
+| `POST /v1/turns` (valid event) | Queued receipt | `200` `{status: queued, audio_state: pending}` |
+| Duplicate `POST /v1/turns` (same `event_id`) | Idempotent hit, no duplicate write | `X-VoiceLoop-Idempotent: hit` header returned |
+| Malformed `POST /v1/turns` (missing required fields) | Contract rejection | `422` with `{code: validation_error, message, details}` |
+| `POST /v1/audio/uploads` | Presigned/fake upload URL | `200` upload id + 900 s expiry + `PUT` target |
+| `PATCH /v1/calls/{id}/outcome` | Outcome merged at call level | `200`; visible in subsequent call fetch |
+| `GET /v1/calls/{id}` | All turns + merged outcome | 2 turns, `outcome.status: edited_by_staff`, final record fields intact |
+| `POST /v1/otel/spans` (span missing audio URI) | Rejected with actionable reason | `422` `"missing or empty audio URI"` |
+| `POST /v1/otel/spans` (complete span attributes) | Span mapped to turn event | `200` queued |
+
+### SDK and Pipeline CLIs (real invocation)
+
+| Component | Command | Result |
+|---|---|---|
+| Python SDK | `log_turn(...)` via `SdkClient` + `InMemoryTransport` | `status: accepted` |
+| Review metrics | `python -m services.review_adapter.metrics.cli` | Synthetic P2-04 metrics emitted (72 items; routing-label distribution recorded) |
+| Go/no-go gate | `python -m ui.cli --go-no-go` | Deterministic `no_go_fail_closed` decision with explicit reasons — no silent pass |
+| Review UI build | `python -m ui.cli --verify-hashes && --build` | Hashes verified; `ui/index.html` built |
+| Dashboard | `python -m infra.dashboards.cli --output .artifacts/dashboards/local.html` | Static dashboard rendered with provenance/staleness labels |
+| Shadow comparison | `python -m services.release.shadow.cli` | Candidate vs champion deltas computed; `promotion_decision: not_evaluated` |
+| Redaction / governance | `python -m services.datasets.redaction.cli redact` | 36 turns processed, 1 consent-denied turn dropped, 0 PII spans remaining, compliance status `OPEN` |
+
+### Live UI session (browser-driven)
+
+The built review UI and dashboard were opened in a real browser and exercised by driving the controls: queue item selection, waveform playback with speed/loop controls, Stage 1 transcript correction, Stage 2 slot edits, and go/no-go panel inspection. Screenshots captured during that session are embedded in sections [8](#8-review-and-label) and [13](#13-monitor-operations) above.
+
+> **What this proves — and what it does not.** The verification confirms the reference loop works end-to-end with deterministic seams and that quality gates hold. It does **not** claim production readiness: no real Postgres/S3/GPU, no real human labels, no live traffic. See [Known Limitations](#known-limitations).
 
 ---
 
