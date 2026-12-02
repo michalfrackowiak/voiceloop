@@ -1,114 +1,149 @@
 # VoiceLoop
 
-A human-in-the-loop improvement system for voice agents. VoiceLoop captures real call turns, finds the ones the agent got wrong, routes them to human reviewers, turns corrections into training data, retrains STT and parser models, and only releases a new model after it passes an evaluation gate.
+**Human-in-the-loop continuous improvement for voice agents.**
 
-> **Status:** active reference implementation in a **provisional, synthetic-fixture scope**.  
-> The core loop is implemented end to end with deterministic fake seams and committed synthetic fixtures. It is **not production-ready**: real audio/telephony, real model backends, real review tooling, live registries, human-label workflows, and legal/compliance sign-off remain open. See [`docs/PROGRESS.md`](./docs/PROGRESS.md) and [`roadmap.md`](./roadmap.md).
+VoiceLoop captures real call turns, identifies failures, routes them to human review, turns corrections into versioned training data, retrains STT/parser models, and gates every release before it reaches live traffic.
+
+[![Status](https://img.shields.io/badge/status-reference_implementation-orange)](./docs/PROGRESS.md)
+[![Scope](https://img.shields.io/badge/scope-synthetic--fixture_provisional-blue)](./docs/PROGRESS.md)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)](./pyproject.toml)
+[![License](https://img.shields.io/badge/license-TBD-lightgrey)](#license)
+
+> **Important:** VoiceLoop is implemented as an end-to-end reference system with deterministic fake seams and committed synthetic fixtures. It is **not production-ready**. Real telephony/audio pipelines, production model backends, live review tooling, human-label operations, registry integration, and legal/compliance sign-off are still required. See [`docs/PROGRESS.md`](./docs/PROGRESS.md).
 
 ---
 
-## Contents
+## Table of Contents
 
-- [Why VoiceLoop](#why-voiceloop)
-- [Architecture](#architecture)
+- [Overview](#overview)
+- [System Architecture](#system-architecture)
 - [Core Principles](#core-principles)
 - [Quick Start](#quick-start)
 - [User Guide](#user-guide)
-  - [1. Configure the environment](#1-configure-the-environment)
-  - [2. Start local infrastructure](#2-start-local-infrastructure)
-  - [3. Ingest call turns](#3-ingest-call-turns)
-  - [4. Attach outcomes](#4-attach-outcomes)
-  - [5. Integrate with the Python SDK](#5-integrate-with-the-python-sdk)
-  - [6. Triage and review queue](#6-triage-and-review-queue)
-  - [7. Review workflow](#7-review-workflow)
-  - [8. Build datasets](#8-build-datasets)
-  - [9. Train models](#9-train-models)
-  - [10. Evaluate and gate releases](#10-evaluate-and-gate-releases)
-  - [11. Release, shadow, and rollback](#11-release-shadow-and-rollback)
-  - [12. Monitor with dashboards](#12-monitor-with-dashboards)
-  - [13. Governance and deletion requests](#13-governance-and-deletion-requests)
-- [Configuration Reference](#configuration-reference)
-- [Project Layout](#project-layout)
-- [Development](#development)
-- [Runbooks and Operations Docs](#runbooks-and-operations-docs)
+  - [1. Prepare Your Environment](#1-prepare-your-environment)
+  - [2. Start Local Infrastructure](#2-start-local-infrastructure)
+  - [3. Run the Ingest API](#3-run-the-ingest-api)
+  - [4. Send Turn Events](#4-send-turn-events)
+  - [5. Attach Call Outcomes](#5-attach-call-outcomes)
+  - [6. Integrate the Python SDK](#6-integrate-the-python-sdk)
+  - [7. Triage Failures](#7-triage-failures)
+  - [8. Review and Label](#8-review-and-label)
+  - [9. Build Training Datasets](#9-build-training-datasets)
+  - [10. Train Candidate Models](#10-train-candidate-models)
+  - [11. Evaluate and Gate](#11-evaluate-and-gate)
+  - [12. Release, Shadow, Canary, and Rollback](#12-release-shadow-canary-and-rollback)
+  - [13. Monitor Operations](#13-monitor-operations)
+  - [14. Govern Data and Handle Deletions](#14-govern-data-and-handle-deletions)
+- [API Quick Reference](#api-quick-reference)
+- [Configuration](#configuration)
+- [Repository Layout](#repository-layout)
+- [Development Workflow](#development-workflow)
+- [Documentation Map](#documentation-map)
 - [Known Limitations](#known-limitations)
 - [License](#license)
 
 ---
 
-## Why VoiceLoop
+## Overview
 
-Training is the easy part. What decides whether the loop actually improves a voice agent is:
+VoiceLoop is built around a simple premise: **model training is only as good as the capture, review, and release controls around it**.
 
-1. **What you capture** from each call turn.
-2. **Which failures reach a human** reviewer.
-3. **The gate** a new model must pass before it touches a live call.
+The system closes the loop:
 
-VoiceLoop is designed around those three decisions. It treats the voice agent as an external system and adds a fail-open improvement loop around it.
+**capture → triage → human review → dataset → train → evaluate → gated release → monitor**
+
+### What VoiceLoop Optimizes For
+
+| Question | VoiceLoop answer |
+|---|---|
+| What should be captured? | Full turn events: audio reference, STT hypothesis/confidences, parser I/O, dialogue context, model versions, and later outcomes. |
+| Which failures should humans review? | Explainable triage signals, deduplication, daily caps, and a 3–5% unbiased random slice. |
+| When can a model ship? | Only after passing artifact-level evaluation gates, with shadow/canary controls and one-step rollback. |
+
+### At a Glance
+
+| Area | Current state | Notes |
+|---|---|---|
+| End-to-end loop | Implemented (reference) | Deterministic fake seams + synthetic fixtures |
+| Ingest / SDK | Implemented | Fail-open, async, idempotent ingest patterns |
+| Triage / Review | Implemented | Scoring, queueing, review adapter, UI prototype |
+| Datasets / Training / Eval | Implemented | Manifests, exporters, trainer/eval interfaces, gate logic |
+| Release / Rollback | Implemented (rehearsal) | Alias sync, shadow, canary, rollback seams |
+| Production readiness | **Not ready** | Human labels, real backends, live ops, legal sign-off pending |
+
+---
+
+## System Architecture
+
+### High-Level Flow
 
 ```mermaid
 flowchart LR
-    A[Voice Agent] -->|turn events| B[Ingest + Storage]
-    B --> C[Triage]
-    C -->|review queue| D[Human Review]
-    D --> E[Dataset Builder]
-    E --> F[Training Plane]
-    F --> G[Eval Gate]
-    G -->|pass| H[Shadow / Canary / Release]
-    H -->|@champion| A
-    G -->|fail| I[No promotion]
-    D --> J[Golden / Regression Sets]
-    J --> G
+    VA[Voice Agent] -->|turn events| ING[Ingest + Storage]
+    ING --> TRI[Triage]
+    TRI -->|review queue| REV[Human Review]
+    REV --> DS[Dataset Builder]
+    DS --> TRN[Training Plane]
+    TRN --> EVAL[Eval Gate]
+    EVAL -->|pass| REL[Shadow / Canary / Release]
+    REL -->|@champion alias| VA
+    EVAL -->|fail| HOLD[No Promotion]
+    REV --> GS[Golden / Regression Sets]
+    GS --> EVAL
 ```
 
-## Architecture
+### Design Diagram
 
-The repository includes the original architecture sketch used during design:
+The repository includes the original architecture sketch:
 
 <p align="center">
-  <img src="./voice_agent_improvement_loop_architecture.svg" alt="VoiceLoop architecture diagram" width="920" />
+  <img src="./voice_agent_improvement_loop_architecture.svg" alt="VoiceLoop architecture diagram" width="960" />
 </p>
 
-### End-to-end flow
+<p align="center"><em>Design-time architecture sketch showing capture, review, training, evaluation, and release loops around an existing voice agent.</em></p>
 
-| Stage | Responsibility | Main paths |
+### Component Map
+
+| Stage | Primary responsibility | Key paths |
 |---|---|---|
-| Capture | Receive turn events, audio references, STT/parser metadata, outcomes | `sdk/`, `services/ingest/` |
-| Triage | Score failures, sample, cluster duplicates, cap queue | `services/triage/` |
-| Review | Present transcript/slot correction workflow; capture routing labels | `services/review_adapter/`, `ui/` |
-| Datasets | Build versioned, hashed datasets with consent/PII filters and split rules | `services/datasets/` |
-| Training | Run trainer plugins for parser/STT/vocab experiments | `services/trainers/` |
-| Evaluation | Compute metrics, CIs, slice checks, artifact/gate decisions | `services/evalgate/` |
-| Release | Sync aliases, shadow/canary checks, rollback | `services/release/` |
-| Governance | Consent, PII, redaction, retention, lineage, deletion workflow | `services/ingest/consent/`, `services/datasets/redaction/`, `docs/runbooks/` |
+| **Capture** | Accept turn events, preserve audio metadata, store outcomes | `sdk/`, `services/ingest/`, `schemas/turn_event.schema.json` |
+| **Triage** | Score failures, cluster duplicates, sample queue | `services/triage/` |
+| **Review** | Collect transcript/slot corrections and routing labels | `services/review_adapter/`, `ui/` |
+| **Datasets** | Build versioned, hashed, leak-safe datasets | `services/datasets/`, `schemas/dataset_manifest.schema.json` |
+| **Training** | Run trainer plugins and adaptation ladder fixes | `services/trainers/` |
+| **Evaluation** | Compute metrics, CIs, slice checks, promotion decisions | `services/evalgate/`, `schemas/report.schema.json` |
+| **Release** | Sync aliases, shadow/canary, rollback | `services/release/` |
+| **Governance** | Consent, PII, redaction, retention, lineage, deletion | `services/ingest/consent/`, `services/datasets/redaction/`, `docs/runbooks/` |
+
+---
 
 ## Core Principles
 
-These invariants are defined in [`context.md`](./context.md) and are treated as non-negotiable:
+These invariants are defined in [`context.md`](./context.md). Any change that violates them should be treated as a bug.
 
-- **Never in the call path.** Integrations are async/fail-open; VoiceLoop must not break live calls.
-- **A human listens to audio.** Automated judges can assist triage, but training/golden labels require human review.
-- **Evaluate the deployed artifact.** Gates target the artifact that would actually serve.
-- **Promote on end-to-end booking-field accuracy from audio.** WER alone is not sufficient.
-- **Golden set is sealed.** No training/tuning on golden data; changes are audited.
-- **Keep an unbiased random slice.** 3–5% of turns bypass failure filtering.
-- **Split by call, never by utterance.** Prevent speaker/call leakage.
-- **Consent and PII first.** Non-consented or card-containing data is excluded.
-- **Lineage everywhere.** Examples trace to calls; models trace to datasets/code/artifacts.
-- **Rollback is one step.** Promotion/rollback is an alias flip.
-- **Cheapest fix first.** Prefer vocab/rules and parser fixes before expensive STT retraining.
+1. **Never in the call path.** VoiceLoop integrations are async, fail-open, and non-blocking.
+2. **A human listens to audio.** Automated judges may assist triage, not replace human labels for training/golden data.
+3. **Evaluate the deployed artifact.** Gates run against the artifact that would actually serve.
+4. **Promote on end-to-end booking-field accuracy from audio.** WER alone is insufficient.
+5. **Golden set is sealed.** No training/tuning on golden data; changes are audited.
+6. **Keep an unbiased random slice.** 3–5% of turns bypass failure filtering.
+7. **Split by call, never by utterance.** Prevent leakage across train/eval splits.
+8. **Consent and PII first.** Non-consented or card-containing data is excluded.
+9. **Lineage everywhere.** Every example/model is traceable to source calls and build inputs.
+10. **Rollback is one step.** Promotion and rollback are alias flips.
+11. **Cheapest fix first.** Prefer vocab/rules and parser fixes before expensive STT retraining.
+
+---
 
 ## Quick Start
 
 ### Prerequisites
 
-- Python 3.11+
-- Docker (for local Postgres/MinIO/MLflow stack)
-- PowerShell examples below use Windows paths; Bash equivalents work with the same Python module commands.
+- **Python 3.11+**
+- **Docker** (for local Postgres, MinIO, MLflow)
+- **PowerShell** commands below target Windows; equivalent `python -m ...` commands work on Bash.
 
-### 1. Create a virtual environment and install dependencies
-
-From the repository root:
+### 1. Install
 
 ```powershell
 python -m venv .venv
@@ -117,35 +152,35 @@ python -m pip install --upgrade pip
 python -m pip install -e .[dev]
 ```
 
-### 2. Configure local environment
+### 2. Configure
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Review `.env` before starting services. The defaults are development-only values.
+Review `.env` before use. Defaults are for local development only.
 
-### 3. Start infrastructure
+### 3. Start Infrastructure
 
 ```powershell
 docker compose up -d
+docker compose ps
 ```
 
-The local stack includes:
-
-| Service | Default URL / Port | Purpose |
+| Service | Default address | Purpose |
 |---|---|---|
 | Postgres | `localhost:5432` | Metadata, events, outcomes, lineage |
-| MinIO | `localhost:9000` (API), `localhost:9001` (console) | S3-compatible object storage for audio/artifacts |
-| MLflow | `localhost:5000` | Experiment tracking and model registry |
+| MinIO API | `localhost:9000` | S3-compatible object storage |
+| MinIO Console | `localhost:9001` | Object storage admin UI |
+| MLflow | `localhost:5000` | Experiment tracking / model registry |
 
-### 4. Run the ingest API
+### 4. Run Ingest API
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn services.ingest.app:app --reload --port 8000
 ```
 
-### 5. Run tests
+### 5. Verify
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -154,50 +189,69 @@ The local stack includes:
 .\.venv\Scripts\python.exe -m mypy .
 ```
 
+---
+
 ## User Guide
 
-This guide describes the intended workflow and the currently implemented reference seams. Where a component is a synthetic/fake stand-in, it is called out explicitly.
+This guide walks through the VoiceLoop workflow from local setup to release governance. Where the current repository provides a reference/fake seam rather than a production integration, it is labeled clearly.
 
-### 1. Configure the environment
+### 1. Prepare Your Environment
 
-Start from `.env.example`. Key settings:
+Create your local env file and inspect defaults:
 
-```dotenv
-VOICELOOP_ENV=dev
-POSTGRES_DB=voiceloop
-POSTGRES_USER=voiceloop
-POSTGRES_PASSWORD=dev-only-change-me
-VOICELOOP_PG_DSN=postgresql+psycopg2://voiceloop:dev-only-change-me@postgres:5432/voiceloop
-MINIO_ROOT_USER=voiceloop_dev
-MINIO_ROOT_PASSWORD=dev-only-change-me
-MINIO_BUCKET=voiceloop-artifacts
-MLFLOW_TRACKING_URI=http://localhost:5000
+```powershell
+Copy-Item .env.example .env
+Get-Content .env
 ```
 
-Use typed settings objects/environment variables; do not commit secrets.
+Key variables (see [Configuration](#configuration)):
 
-### 2. Start local infrastructure
+- `VOICELOOP_PG_DSN` / `POSTGRES_*` — metadata storage
+- `MINIO_*` / `MINIO_BUCKET` — object storage
+- `MLFLOW_*` — tracking/registry
+- `VOICELOOP_INGEST_*` — ingest service settings
+
+**Best practice:** keep secrets out of git; use environment-specific secret management outside local dev.
+
+### 2. Start Local Infrastructure
 
 ```powershell
 docker compose up -d
+```
+
+Check health/status:
+
+```powershell
 docker compose ps
 ```
 
-To stop:
+Stop services:
 
 ```powershell
 docker compose down
 ```
 
-Add `-v` only when you intentionally want to remove local volumes.
+Use `docker compose down -v` only when you intentionally want to delete local volumes.
 
-### 3. Ingest call turns
+### 3. Run the Ingest API
 
-The ingest service validates turn events against `schemas/turn_event.schema.json`.
+Start the API locally:
 
-**Endpoint:** `POST /v1/turns`
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn services.ingest.app:app --reload --port 8000
+```
 
-Minimal example:
+Health check:
+
+```bash
+curl http://localhost:8000/healthz
+```
+
+The ingest service validates events against [`schemas/turn_event.schema.json`](./schemas/turn_event.schema.json) and is designed to be fail-open for callers.
+
+### 4. Send Turn Events
+
+Send a turn event as soon as the agent has STT/parser output for a user utterance.
 
 ```bash
 curl -X POST http://localhost:8000/v1/turns \
@@ -207,29 +261,35 @@ curl -X POST http://localhost:8000/v1/turns \
     "call_id": "call-0001",
     "turn_index": 0,
     "consent": {"recording": true, "training": true},
-    "audio": {"uri": "s3://voiceloop-artifacts/calls/call-0001/turn-0.wav", "sample_rate_hz": 8000},
-    "stt": {"text": "I need a room for two nights"},
-    "parser": {"input_text": "I need a room for two nights", "output": {"guests": 2}, "schema_valid": true}
+    "audio": {
+      "uri": "s3://voiceloop-artifacts/calls/call-0001/turn-0.wav",
+      "sample_rate_hz": 8000,
+      "channels": 1
+    },
+    "stt": {
+      "text": "I need a room for two nights",
+      "words": [{"w": "two", "start_ms": 900, "end_ms": 1100, "conf": 0.62}]
+    },
+    "parser": {
+      "input_text": "I need a room for two nights",
+      "output": {"nights": 2},
+      "schema_valid": true
+    }
   }'
 ```
 
-Useful ingest endpoints:
+**What to capture:**
 
-| Method | Path | Purpose |
-|---|---|---|
-| `POST` | `/v1/turns` | Ingest a turn event (idempotent on `event_id`) |
-| `GET` | `/v1/turns/{event_id}` | Fetch stored turn and receipt |
-| `GET` | `/v1/calls/{call_id}` | Fetch call, turns, and merged outcome |
-| `PATCH` | `/v1/calls/{call_id}/outcome` | Merge late-arriving call outcome |
-| `POST` | `/v1/audio/uploads` | Request presigned/local fake upload |
-| `POST` | `/v1/otel/spans` | Ingest OpenTelemetry span payloads |
-| `GET` | `/healthz` | Health and queue counters |
+- Original audio as received by STT (preserve sample rate, e.g. 8 kHz telephony)
+- STT hypothesis and word confidences/decoder stats
+- Parser input/output and schema validity
+- Dialogue context (expected slot, timezone, reference date)
+- Model/version identifiers
+- Consent flags
 
-**Fail-open behavior:** handlers validate, enqueue, and return quickly. Storage failures are surfaced through receipts/metrics, not by breaking callers.
+### 5. Attach Call Outcomes
 
-### 4. Attach outcomes
-
-Outcomes arrive later and are merged by `call_id`. They are important because booking-record mismatch is a high-value triage signal.
+Outcomes are merged later by `call_id`. They provide high-value supervision (e.g., parser output vs. final booking record).
 
 ```bash
 curl -X PATCH http://localhost:8000/v1/calls/call-0001/outcome \
@@ -247,9 +307,9 @@ curl -X PATCH http://localhost:8000/v1/calls/call-0001/outcome \
   }'
 ```
 
-### 5. Integrate with the Python SDK
+### 6. Integrate the Python SDK
 
-The SDK is designed to be safe in the call path: no validation/network exceptions should reach the caller.
+Use the SDK to log turns without risking live-call latency or exceptions.
 
 ```python
 from sdk import InMemoryTransport, SdkClient, SdkSettings, log_turn
@@ -266,60 +326,68 @@ status = log_turn(
     },
     client=client,
 )
-print(status)  # diagnostic; do not branch live-call behavior on it
+
+# Diagnostic only. Do not branch call-path behavior on this value.
+print(status)
 ```
 
-Audio helpers preserve native sample rate (important for 8 kHz telephony):
+Preserve native audio format:
 
 ```python
 from sdk import capture_wav
 
 audio = capture_wav("./call.wav", uri="s3://bucket/call.wav")
-event_audio = audio.event_audio()
+payload_audio = audio.event_audio()  # keeps original sample rate/channels
 ```
 
-See [`sdk/README.md`](./sdk/README.md) for transport, circuit breaker, queue, and Pipecat integration details.
+See [`sdk/README.md`](./sdk/README.md) for retries, circuit breaker, queue behavior, and Pipecat integration.
 
-### 6. Triage and review queue
+### 7. Triage Failures
 
-Triage combines cheap, explainable signals:
+Triage prioritizes turns that are likely to improve the system.
 
-- low word confidence / decoder stats
-- schema-invalid or low-probability parse
-- repair behavior ("no, I said...", re-asks, transfer)
-- parser vs. final booking-record mismatch (highest weight)
-- optional teacher-model disagreement (experimental/harness-gated in P4-04)
+**Signals used by the reference implementation:**
 
-Operational rules:
+- Low STT word confidence / decoder anomalies
+- Schema-invalid or low-probability parser output
+- Repair behavior (corrections, re-asks, transfers)
+- Parser output vs. final booking record mismatch (high weight)
+- Optional teacher-model disagreement (experimental/harness-gated)
 
-- keep a 3–5% random unbiased slice
-- cluster near-duplicates
-- cap daily queue size
-- store per-turn score explanations
+**Queue controls:**
 
-### 7. Review workflow
+- 3–5% unbiased random sample retained
+- Near-duplicate clustering
+- Daily queue cap
+- Per-turn score explanations
 
-The review workflow has two stages:
+### 8. Review and Label
 
-1. **Transcript correction** — listen to audio, edit hypothesis, see diff/confidence cues.
-2. **Slot correction** — fill/verify booking-schema slots, with validators.
+Review is a two-stage human workflow:
 
-Routing labels:
+1. **Transcript correction** — listen to audio, correct hypothesis, inspect confidence cues/diff.
+2. **Slot correction** — validate structured booking fields against schema/business rules.
 
-- `stt_wrong`
-- `parser_wrong`
-- `both_fine`
-- `unusable_audio`
+**Routing labels:**
 
-#### Review UI prototype (synthetic stand-in)
+| Label | Meaning |
+|---|---|
+| `stt_wrong` | Speech recognition caused the error |
+| `parser_wrong` | Transcript was usable; parser/slot extraction failed |
+| `both_fine` | No actionable model error |
+| `unusable_audio` | Audio cannot be reliably labeled |
 
-The repository includes a deterministic, offline review UI prototype in [`ui/`](./ui/). It is **not** human-usability evidence and has no production audio/network behavior.
+#### Review UI Prototype
+
+The repo includes a deterministic, offline review UI prototype for workflow exploration.
 
 <p align="center">
-  <img src="./docs/images/review-ui.jpg" alt="VoiceLoop review UI prototype screenshot" width="920" />
+  <img src="./docs/images/review-ui.jpg" alt="VoiceLoop review UI prototype" width="960" />
 </p>
 
-Run locally:
+<p align="center"><em>Synthetic fixture stand-in only — not human usability evidence and not a production review tool.</em></p>
+
+Run the prototype locally:
 
 ```powershell
 .\.venv\Scripts\python.exe -m services.review_adapter.metrics.cli --output ui\data\p2_04_metrics_input.json
@@ -328,81 +396,76 @@ Run locally:
 .\.venv\Scripts\python.exe -m ui.cli --build
 ```
 
-Then open `ui/index.html`.
+Open `ui/index.html` in a browser.
 
-### 8. Build datasets
+### 9. Build Training Datasets
 
-Dataset building turns reviewed items into training examples:
+Reviewed items can produce up to three training examples:
 
-1. `audio -> corrected transcript` (STT)
-2. `corrected transcript -> slots` (clean parser)
-3. `noisy hypothesis -> slots` (robust parser)
+1. `audio → corrected transcript` (STT)
+2. `corrected transcript → slots` (clean parser)
+3. `noisy hypothesis → slots` (robust parser)
 
-Dataset rules:
+**Dataset safeguards:**
 
-- split by `call_id`, never by utterance
-- exclude golden and regression leakage
-- keep replay data for stability
-- drop non-consented rows and card/PII-sensitive rows
-- emit content-hashed manifests and filter counts
-- export NeMo JSONL / Hugging Face / SFT JSONL
+- Split by `call_id`, never by utterance
+- Exclude golden and regression leakage
+- Mix replay data to reduce forgetting
+- Drop non-consented and card/PII-sensitive rows
+- Emit content-hashed manifests and filter counts
+- Export NeMo JSONL, Hugging Face, and SFT JSONL formats
 
-Relevant areas: `services/datasets/`, `schemas/dataset_manifest.schema.json`.
+Key paths: `services/datasets/`, `schemas/dataset_manifest.schema.json`.
 
-### 9. Train models
+### 10. Train Candidate Models
 
-Training is implemented behind plugin interfaces and deterministic fake seams in this reference repo.
+VoiceLoop uses an adaptation ladder: apply the cheapest safe fix first.
 
-| Trainer area | Purpose | Status note |
-|---|---|---|
-| `services/trainers/vocab/` | Phrase boosts, alias tables, post-ASR normalization | Cheapest first-line fixes |
-| `services/trainers/parser/` | Parser LoRA / slot-filler training seams | Synthetic/fixture stand-in |
-| `services/trainers/whisper/` | Whisper fine-tune/conversion seams | Fake-only; real GPU/runtime pending |
-| `services/trainers/nemo/` | NeMo/Parakeet training seams | Fake-only; real backend pending |
+| Tier | Fix | Typical use | Risk |
+|---:|---|---|---|
+| 1 | Vocab/rules/normalization | Misheard names, formatting, aliases | Low |
+| 2 | Parser retrain (LoRA/slot-filler) | Structured extraction errors | Low–Medium |
+| 3 | STT fine-tune with replay | Repeated acoustic/STT failure classes | Medium |
+| 4 | Base-model swap | Better upstream model available | Medium–High |
 
-The adaptation ladder:
+**Current implementation note:** trainer paths in this repo are reference/fake-seam implementations for deterministic validation. Real GPU/runtime/model training integration is still required.
 
-| Tier | Fix | Typical trigger |
-|---:|---|---|
-| 1 | Vocab/rules/normalization | Any clear vocab/normalization failure |
-| 2 | Parser retrain | Few hundred verified examples |
-| 3 | STT fine-tune with replay | Low thousands of utterances or repeated failure class |
-| 4 | Base-model swap | Better model appears; re-benchmark on own data |
+### 11. Evaluate and Gate
 
-### 10. Evaluate and gate releases
+Evaluation lives in `services/evalgate/`. A candidate is promotable only when it passes artifact-level checks.
 
-Evaluation is handled by `services/evalgate/`.
+**Primary metrics:**
 
-Key metrics:
-
+- **End-to-end booking-field accuracy from audio** (primary)
 - WER
-- entity-level error (names, dates, numbers)
-- parser slot F1
-- schema-valid rate
-- **end-to-end booking-field accuracy from audio** (primary promotion metric)
+- Entity-level error (names, dates, numbers)
+- Parser slot F1
+- Schema-valid rate
 
-Gate rules (engineering defaults; sign-off required before production use):
+**Gate expectations:**
 
-- margin over champion on primary metric
-- no critical-slice regressions
-- confidence intervals / bootstrap-aware comparisons
-- evaluate converted/deployable artifact
+- Margin over champion on primary metric
+- No critical-slice regressions
+- Bootstrap confidence intervals / statistical caution on small sets
+- Evaluate the converted/deployable artifact
 - STT promotion requires fresh shadow evidence
 
-Reports conform to `schemas/report.schema.json` and include provenance/slice details.
+Reports conform to [`schemas/report.schema.json`](./schemas/report.schema.json).
 
-### 11. Release, shadow, and rollback
+### 12. Release, Shadow, Canary, and Rollback
 
-Release components live under `services/release/`.
+Release controls are under `services/release/`.
 
-- **Alias sync**: poll MLflow `@champion`, download/verify artifact, atomic swap.
-- **Shadow mode**: mirror live turn audio to candidate without affecting calls.
-- **Canary**: bounded traffic split with automatic rollback on regression.
-- **Rollback**: one-step alias flip / exact-version revert.
+| Mechanism | Purpose |
+|---|---|
+| **Alias sync** | Poll `@champion`, verify/download artifact, atomically swap |
+| **Shadow mode** | Run candidate on live traffic silently; no user impact |
+| **Canary** | Route small traffic share; monitor outcome metrics |
+| **Rollback** | One-step alias flip / exact-version revert |
 
-> These are deterministic fake-seam rehearsals in the current repo state. No live traffic promotion decision is claimed.
+> Current release flows are deterministic rehearsal seams. Do not interpret them as live-production promotion evidence.
 
-### 12. Monitor with dashboards
+### 13. Monitor Operations
 
 Generate a static local dashboard from fixture/snapshot data:
 
@@ -410,95 +473,143 @@ Generate a static local dashboard from fixture/snapshot data:
 .\.venv\Scripts\python.exe -m infra.dashboards.cli --output .artifacts\dashboards\local.html
 ```
 
-Or Markdown:
+Markdown output:
 
 ```powershell
 .\.venv\Scripts\python.exe -m infra.dashboards.cli --output .artifacts\dashboards\local.md --format markdown
 ```
 
 <p align="center">
-  <img src="./docs/images/dashboard.jpg" alt="VoiceLoop local dashboard screenshot" width="920" />
+  <img src="./docs/images/dashboard.jpg" alt="VoiceLoop local dashboard screenshot" width="960" />
 </p>
 
-Dashboard characteristics:
+<p align="center"><em>Local dashboard artifact rendered from synthetic/example data with explicit provenance and staleness labels.</em></p>
 
-- offline/static, deterministic for given inputs
-- explicit provenance, timestamps, synthetic/stale labels
-- no promotion/rollback controls
-- unknown values rendered as unknown, never fabricated
+Dashboard properties:
+
+- Offline and deterministic for given inputs
+- Explicit provenance/timestamps/synthetic-stale flags
+- No promotion/rollback controls
+- Unknown values are shown as unknown (never fabricated)
 
 See [`infra/dashboards/README.md`](./infra/dashboards/README.md).
 
-### 13. Governance and deletion requests
+### 14. Govern Data and Handle Deletions
 
-Governance controls are built into the design and partially implemented as fake-seam/reference flows:
+Governance is a first-class part of the loop.
 
-- **Consent gates**: recording/training eligibility checks.
-- **PII screening**: transcript/card detection; redaction/pseudonymization seams.
-- **Retention**: raw-audio retention job seam (engineering placeholder).
-- **Lineage**: training example ↔ call ↔ affected models.
-- **Deletion workflow**: tombstone/flag/audit; no physical-deletion claim.
-- **Access control**: reviewer / ML engineer / admin capability matrix.
+| Control | Implementation area | Status |
+|---|---|---|
+| Consent gating | `services/ingest/consent/`, dataset filters | Implemented/reference |
+| PII/card screening | dataset filters, redaction seams | Implemented/reference |
+| Redaction/pseudonymization | `services/datasets/redaction/` | Fake-seam/reference |
+| Retention | retention job seams | Engineering placeholder |
+| Lineage | dataset lineage / deletion reporting | Implemented/reference |
+| Deletion workflow | tombstone/flag/audit, impacted model report | Reference; no physical deletion claim |
+| Access roles | reviewer / ML engineer / admin | Reference/fake seams |
 
-Operational runbooks are in [`docs/runbooks/`](./docs/runbooks/). They are executable rehearsals, but human follow-through acceptance is still open.
+Operational runbooks live in [`docs/runbooks/`](./docs/runbooks/). They are executable rehearsals; human follow-through acceptance remains open.
 
-## Configuration Reference
+---
 
-### Root environment variables (`.env.example`)
+## API Quick Reference
 
-| Variable | Default | Description |
+### Ingest Service
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/v1/turns` | Ingest turn event (idempotent by `event_id`) |
+| `GET` | `/v1/turns/{event_id}` | Fetch turn + receipt |
+| `GET` | `/v1/calls/{call_id}` | Fetch call, turns, merged outcome |
+| `PATCH` | `/v1/calls/{call_id}/outcome` | Merge late-arriving outcome |
+| `POST` | `/v1/audio/uploads` | Create presigned/local-fake audio upload |
+| `PUT` | `/v1/audio/objects/{key}` | Local fake upload path (dev/fake store) |
+| `POST` | `/v1/otel/spans` | OpenTelemetry span ingest |
+| `GET` | `/healthz` | Liveness/queue counters |
+
+### Common Local Commands
+
+```powershell
+# Start ingest API
+.\.venv\Scripts\python.exe -m uvicorn services.ingest.app:app --reload --port 8000
+
+# Build local dashboard
+.\.venv\Scripts\python.exe -m infra.dashboards.cli --output .artifacts\dashboards\local.html
+
+# Build review UI prototype
+.\.venv\Scripts\python.exe -m ui.cli --verify-hashes
+.\.venv\Scripts\python.exe -m ui.cli --build
+
+# Check runbook structure
+.\.venv\Scripts\python.exe docs\runbooks\check_walkthroughs.py
+```
+
+---
+
+## Configuration
+
+### Root `.env` Variables
+
+| Variable | Default (dev) | Purpose |
 |---|---|---|
 | `VOICELOOP_ENV` | `dev` | Environment name |
 | `POSTGRES_DB` | `voiceloop` | Postgres database |
 | `POSTGRES_USER` | `voiceloop` | Postgres user |
-| `POSTGRES_PASSWORD` | `dev-only-change-me` | Dev-only password |
+| `POSTGRES_PASSWORD` | `dev-only-change-me` | Local dev password |
 | `POSTGRES_PORT` | `5432` | Postgres port |
 | `VOICELOOP_PG_DSN` | `postgresql+psycopg2://...` | SQLAlchemy/Postgres DSN |
-| `MINIO_ROOT_USER` | `voiceloop_dev` | MinIO root user |
-| `MINIO_ROOT_PASSWORD` | `dev-only-change-me` | MinIO dev password |
+| `MINIO_ROOT_USER` | `voiceloop_dev` | MinIO user |
+| `MINIO_ROOT_PASSWORD` | `dev-only-change-me` | MinIO password |
 | `MINIO_PORT` | `9000` | MinIO API port |
 | `MINIO_CONSOLE_PORT` | `9001` | MinIO console port |
 | `MINIO_BUCKET` | `voiceloop-artifacts` | Artifact/audio bucket |
 | `MLFLOW_PORT` | `5000` | MLflow port |
 | `MLFLOW_TRACKING_URI` | `http://localhost:5000` | MLflow tracking URI |
 
-### Component settings
+### Component-Specific Settings
 
-Components use `VOICELOOP_<COMPONENT>_*` prefixes through typed settings. Check each component README for exact keys:
+Components use typed settings with `VOICELOOP_<COMPONENT>_*` prefixes. Refer to component READMEs for exact keys:
 
-- `services/ingest/README.md`
-- `sdk/README.md`
-- `infra/dashboards/README.md`
-- `services/*/README.md`
+- [`services/ingest/README.md`](./services/ingest/README.md)
+- [`sdk/README.md`](./sdk/README.md)
+- [`infra/dashboards/README.md`](./infra/dashboards/README.md)
+- [`ui/README.md`](./ui/README.md)
+- Service-level READMEs under [`services/`](./services/)
 
-## Project Layout
+---
+
+## Repository Layout
 
 ```text
 .
 ├── docs/                    # Progress, contracts, compliance, runbooks, handoffs
-├── infra/                   # Compose/pipelines/dashboards
+├── infra/                   # Docker/pipelines/dashboards
 ├── schemas/                 # JSON Schemas and contract artifacts
-├── sdk/                     # Python SDK, Pipecat observer, connectors
+├── sdk/                     # Python SDK, Pipecat integration, connectors
 ├── services/
 │   ├── datasets/            # Golden sets, manifests, exports, redaction, augmentation
-│   ├── evalgate/            # Metrics, gate, artifact tests, benchmarks
-│   ├── ingest/              # FastAPI ingest, consent, fail-open seams
+│   ├── evalgate/            # Metrics, gate logic, artifact tests, benchmarks
+│   ├── ingest/              # FastAPI ingest, consent, fail-open behavior
 │   ├── projects/            # Project scoping seams
-│   ├── release/             # Sync, shadow, canary
-│   ├── review_adapter/      # Review adapter and metrics
+│   ├── release/             # Alias sync, shadow, canary
+│   ├── review_adapter/      # Review adapter and review metrics
 │   ├── trainers/            # Trainer core, parser, whisper, nemo, vocab
-│   └── triage/              # Scoring, queue, teacher signal
-├── tests/                   # Unit/integration tests and fixtures
+│   └── triage/              # Scoring, queueing, teacher signal
+├── tests/                   # Unit/integration tests and synthetic fixtures
 ├── ui/                      # Deterministic review UI prototype
-├── voiceloop_common/        # Shared settings/utilities
+├── voiceloop_common/        # Shared utilities/settings
 ├── docker-compose.yml
 ├── pyproject.toml
 └── README.md
 ```
 
-## Development
+---
 
-### Quality gates
+## Development Workflow
+
+### Quality Gates
+
+Run before opening/merging changes:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -507,48 +618,57 @@ Components use `VOICELOOP_<COMPONENT>_*` prefixes through typed settings. Check 
 .\.venv\Scripts\python.exe -m mypy .
 ```
 
-### Useful local commands
+### Working Conventions
+
+- Read [`context.md`](./context.md) before making changes; it defines invariants and contracts.
+- Keep cross-service contracts in [`schemas/`](./schemas/) and document changes in [`docs/CHANGELOG.md`](./docs/CHANGELOG.md).
+- Do not commit real guest audio, transcripts, or secrets.
+- Prefer small, task-scoped PRs with tests.
+- Use Conventional Commits.
+
+### Useful Entry Points
 
 ```powershell
-# Ingest API
+# Ingest
 .\.venv\Scripts\python.exe -m uvicorn services.ingest.app:app --reload --port 8000
 
 # Dashboards
 .\.venv\Scripts\python.exe -m infra.dashboards.cli --output .artifacts\dashboards\local.html
 
 # Review UI prototype
-.\.venv\Scripts\python.exe -m ui.cli --verify-hashes
 .\.venv\Scripts\python.exe -m ui.cli --build
 
-# Runbook static checker
+# Runbook check
 .\.venv\Scripts\python.exe docs\runbooks\check_walkthroughs.py
 ```
 
-### Contribution conventions
+---
 
-- Read [`context.md`](./context.md) before making changes.
-- Keep cross-service contracts in `schemas/` and update docs on contract changes.
-- Do not commit real guest audio/transcripts or secrets.
-- Prefer small, task-scoped changes with tests.
-- Use Conventional Commits.
+## Documentation Map
 
-## Runbooks and Operations Docs
+| Document | Purpose |
+|---|---|
+| [`context.md`](./context.md) | Source of truth for invariants, contracts, and agent working agreement |
+| [`roadmap.md`](./roadmap.md) | Phased implementation plan, task IDs, acceptance criteria |
+| [`docs/PROGRESS.md`](./docs/PROGRESS.md) | Lead-reviewed progress and checkpoint status |
+| [`docs/contracts.md`](./docs/contracts.md) | Interface contracts and schema expectations |
+| [`docs/compliance.md`](./docs/compliance.md) | Compliance checklist (OPEN; no legal conclusions) |
+| [`docs/runbooks/README.md`](./docs/runbooks/README.md) | Operations runbooks (synthetic rehearsals; human follow-through OPEN) |
+| [`docs/baseline.md`](./docs/baseline.md) | Baseline measurement notes (synthetic stand-in where noted) |
 
-- [`docs/PROGRESS.md`](./docs/PROGRESS.md) — lead-reviewed status and checkpoint notes.
-- [`roadmap.md`](./roadmap.md) — phased task plan and acceptance criteria.
-- [`context.md`](./context.md) — invariants, contracts, and working agreement.
-- [`docs/runbooks/README.md`](./docs/runbooks/README.md) — operations runbooks (synthetic rehearsal; human follow-through OPEN).
-- [`docs/compliance.md`](./docs/compliance.md) — compliance checklist (OPEN; no final legal conclusions).
+---
 
 ## Known Limitations
 
-- **Not production-ready.** Many components are deterministic fake seams for safe iteration.
-- **No real human review evidence** is included in this repo state.
-- **No real model/runtime/GPU validation** is claimed by default.
-- **Golden/baseline artifacts** in fixtures are synthetic stand-ins unless explicitly replaced by audited human-reviewed data.
-- **Compliance is open.** AI Act/GDPR/counsel review items are tracked, not concluded.
-- **Runbook acceptance is open.** Independent human follow-through is required.
+- **Not production-ready.** Many components use deterministic fake seams for safe development and testing.
+- **No real human review evidence in-repo.** Review UI and metrics flows are prototype/reference unless backed by real studies.
+- **No real model/runtime/GPU validation claimed by default.** Trainer/eval/release integrations require production backends.
+- **Synthetic fixtures are not production baselines.** Golden/baseline artifacts must be replaced with audited human-reviewed data before production use.
+- **Compliance is open.** AI Act/GDPR/retention/legal decisions require counsel review.
+- **Runbook acceptance is open.** Independent human follow-through is required before treating runbooks as operationally validated.
+
+---
 
 ## License
 
-TBD. See repository owner for current licensing intent.
+TBD. Confirm licensing with the repository owner before external distribution.
